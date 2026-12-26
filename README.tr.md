@@ -37,3 +37,10 @@ Homebrew çalıştırabilen bir PSP gerekir. `EBOOT.PBP` dosyasını karta `PSP/
 - PSP-3000 (6.61) üzerinde UMD ve tam kapasite dışındaki bütün testler denendi. Bu ikisi şimdiye kadar yalnızca PPSSPP'de çalıştırıldı.
 
 Lisans: [MIT](LICENSE). Sony ile bir bağlantısı yoktur.
+
+## Katkıda bulunanlar
+
+- [Gokhawk](https://github.com/Gokhawk): fikir, tasarım kararları ve gerçek PSP'deki testler
+- [Claude](https://claude.com/claude-code) (Anthropic): kod, çizimler ve belgeler
+
+Bu proje **yapay zekâ desteğiyle** geliştirildi: kod, Claude Code ile yazıldı.

@@ -68,8 +68,15 @@ With the [PSPDEV](https://pspdev.github.io/) toolchain in the path:
 
 `tools/emulator_test.sh` runs a scripted session in PPSSPPHeadless and takes screenshots. With `-DFAULT` it plants errors to prove that the checks find them; `-DFAKE_BATTERY` fills the battery page and `-DFAKE_MODEL=n` pretends to be another model (`-DFAKE_WIFI`, `-DFAKE_MIC=2`, `-DFAKE_JACK`, `-DFAKE_CHARGER=1` or `2` and `-DFAKE_FILL` do the same for the other pages; `DISC=file.iso` puts a disc into the drive) (0: PSP-1000, 1: 2000, 2: 3000, 4: Go, 10: Street, -1: unknown). `tools/mkart.py` draws the icon and the background of the menu; `tools/mkfont.py` and `tools/expect.c` make `src/font.h` and the values in `src/expect.h`.
 
+## Contributors
+
+- [Gokhawk](https://github.com/Gokhawk): idea, design decisions and the tests on a real PSP
+- [Claude](https://claude.com/claude-code) (Anthropic): code, drawings and documentation
+
+This is an **AI-assisted** project: the code was written with Claude Code.
+
 ## Licence
 
-[MIT](LICENSE). The letters come from the DejaVu fonts, see [docs/FONT-LICENSE.txt](docs/FONT-LICENSE.txt).
+[MIT](LICENSE). The built program also contains parts of PSPSDK (BSD), newlib and pthread-embedded (LGPL); their licences are in the release package. The letters come from the DejaVu fonts, see [docs/FONT-LICENSE.txt](docs/FONT-LICENSE.txt).
 
 Not affiliated with or endorsed by Sony. "PSP" and "PlayStation" are trademarks of Sony Interactive Entertainment.

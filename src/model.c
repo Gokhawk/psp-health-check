@@ -1,7 +1,7 @@
 /* Which PSP this is, and what a healthy one of that model has.
  * Sources of the reference values: docs/REFERENCES.md */
 #include <pspkernel.h>
-#include <kubridge.h>
+int kuKernelGetModel(void);
 #include "app.h"
 
 static const Model models[] = { /* mAh, speakers, visible scan lines, UMD, Wi-Fi, built-in microphone */

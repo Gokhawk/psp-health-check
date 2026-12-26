@@ -12,3 +12,7 @@
 	IMPORT_FUNC "sceNetApctl",0xE9B2E5E6,sceNetApctlScanUser
 	IMPORT_FUNC "sceNetApctl",0x6BDDCB8C,sceNetApctlGetBSSDescIDListUser
 	IMPORT_FUNC "sceNetApctl",0x04776994,sceNetApctlGetBSSDescEntryUser
+
+/* the custom firmware's bridge from user mode; model.c looks whether it is linked before the call */
+	IMPORT_START "KUBridge",0x40090000
+	IMPORT_FUNC "KUBridge",0x24331850,kuKernelGetModel
