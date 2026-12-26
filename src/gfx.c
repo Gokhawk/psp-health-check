@@ -34,6 +34,12 @@ void gfx_pixel(int x, int y, unsigned color)
         canvas[y * STRIDE + x] = color;
 }
 
+void gfx_mix(int x, int y, unsigned color, unsigned alpha)
+{
+    if (x >= 0 && x < SCREEN_W && y >= 0 && y < SCREEN_H)
+        blend(&canvas[y * STRIDE + x], color, alpha);
+}
+
 void gfx_rect(int x, int y, int w, int h, unsigned color)
 {
     if (x < 0) w += x, x = 0;

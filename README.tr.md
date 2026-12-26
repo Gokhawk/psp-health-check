@@ -10,6 +10,7 @@ PSP-3000'den gerçek ekranlar (L + R + SELECT ile alındı), aynı denemenin met
 |---|---|
 | ![Durum raporu](docs/real-report.png) | ![53 dakikalık oyun yükünden sonra pil](docs/real-battery.png) |
 | ![Hafıza kartı testi](docs/real-card.png) | ![Oyun yükü](docs/real-load.png) |
+| ![Bozulan bir kartın tam kapasite testi](docs/real-fault.png) | Eski bir 4 GB Memory Stick: kısa test hata bulmadı, tam kapasite testi 256 KB'lık 366 hatalı blok buldu |
 
 ## Neleri kontrol eder
 
@@ -38,12 +39,12 @@ Homebrew çalıştırabilen bir PSP gerekir. `EBOOT.PBP` dosyasını karta `PSP/
 
 ## Bilmen gerekenler
 
-- **Tam kapasite testinden önce kartını PC'ye yedekle.** Sahte bir kart gerçek boyutundan fazlası yazılınca veri kaybeder; bu, oyunlarını ve kayıtlarını da bozabilir. Test saatler sürebilir, şarj aletini tak. PSP ortada kapanırsa programı yeniden aç, kalan dosyaları siler.
+- **Tam kapasite testinden önce kartını PC'ye yedekle.** Sahte bir kart gerçek boyutundan fazlası yazılınca veri kaybeder; bu, oyunlarını ve kayıtlarını da bozabilir. Test saatler sürebilir, şarj aletini tak (pille çalışırken en az %20 gerekir). PSP ortada kapanırsa programı yeniden aç, kalan dosyaları siler.
 - **Kapasite, pilin kendi bildirdiği değerdir**, ölçüm değildir. Gerçek durum için pil sayfasını şarj aleti takılı değilken 1 saat açık bırak ya da oyun yükünü en az 30 dakika çalıştır. Her oyun farklıdır, sonuç bir tahmindir.
 - Bellek testi programlara ayrılan boş belleği, normal kart testi ise yalnızca bir örneği kapsar.
 - "Hata yok" bu denemede hata bulunmadığı anlamına gelir, garanti değildir.
 - Hafıza kartı testi sürerken kartı çıkarma.
-- PSP-3000 (6.61) üzerinde UMD ve tam kapasite dışındaki bütün testler denendi. Bu ikisi şimdiye kadar yalnızca PPSSPP'de çalıştırıldı.
+- PSP-3000 (6.61) üzerinde UMD dışındaki bütün testler denendi; UMD testi şimdiye kadar yalnızca PPSSPP'de çalıştırıldı. Tam kapasite testi gerçekten bozulmakta olan bir kartı buldu.
 
 Lisans: [MIT](LICENSE). Sony ile bir bağlantısı yoktur.
 

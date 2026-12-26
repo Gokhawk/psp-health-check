@@ -25,6 +25,7 @@ unsigned *gfx_vram(int n);           /* uncached address of screen-sized block n
 void gfx_background(void);
 void gfx_fill(unsigned color);       /* the whole screen in one plain colour */
 void gfx_pixel(int x, int y, unsigned color);
+void gfx_mix(int x, int y, unsigned color, unsigned alpha);   /* alpha: 0..255 */
 void gfx_rect(int x, int y, int w, int h, unsigned color);
 void gfx_round(int x, int y, int w, int h, int r, unsigned color);
 void gfx_panel(int x, int y, int w, int h, int r, unsigned fill, unsigned border);

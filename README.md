@@ -11,7 +11,7 @@ English and Turkish, chosen on the first screen. [Türkçe açıklama](README.tr
 | ![Status report](docs/report.png) | ![What to do](docs/advice.png) |
 | ![UMD drive](docs/umd.png) | ![Microphone](docs/mic.png) |
 | ![CPU and memory](docs/stress.png) | ![Buttons and stick](docs/controls.png) |
-| ![Game load](docs/load.png) | |
+| ![Game load](docs/load.png) | ![First page](docs/start.png) |
 
 *Screenshots from an emulator; battery values and errors in them are examples.*
 
@@ -21,6 +21,7 @@ English and Turkish, chosen on the first screen. [Türkçe açıklama](README.tr
 |---|---|
 | ![Status report on a PSP-3000](docs/real-report.png) | ![Battery after 53 minutes of game load](docs/real-battery.png) |
 | ![Memory card test on a PSP-3000](docs/real-card.png) | ![Game load on a PSP-3000](docs/real-load.png) |
+| ![Full capacity test of a failing card](docs/real-fault.png) | An old 4 GB Memory Stick: the short test found nothing, the full capacity test found 366 wrong blocks of 256 KB |
 
 ## What it checks
 
@@ -56,7 +57,7 @@ and start it from the Game menu. You can also build it yourself.
 
 ## Good to know
 
-- **Copy your card to a PC before the full capacity test.** A counterfeit card loses data when it is written past its real size, and that can hit your games and saves. The test stops at the first loss it notices, but that may be too late. It can take hours; plug in the charger. If the PSP goes off in the middle, start the program again: it removes the leftover files.
+- **Copy your card to a PC before the full capacity test.** A counterfeit card loses data when it is written past its real size, and that can hit your games and saves. The test stops at the first loss it notices, but that may be too late. It can take hours; plug in the charger (on the battery it needs at least 20 %). If the PSP goes off in the middle, start the program again: it removes the leftover files.
 - **Capacity is what the battery itself reports**, not a measurement, and some batteries may report wrong values. For a real picture leave the battery page open for an hour without the charger, or run the game load for at least 30 minutes. Games differ: the result is an estimate.
 - The memory test covers the memory that is free for programs, not the part the system uses. The normal card test is a sample, not a scan of the whole card.
 - Only the PSP-3000 and the PSP Go have a built-in microphone. The PSP Go has no UMD drive, the PSP Street no Wi-Fi: the report leaves out what a model does not have.
@@ -66,7 +67,7 @@ and start it from the Game menu. You can also build it yourself.
 
 ## Tested on
 
-- PSP-3000, firmware 6.61: everything except the UMD drive and the full card capacity. **These two have only run in PPSSPP so far.**
+- PSP-3000, firmware 6.61: everything except the UMD drive, **which has only run in PPSSPP so far.** The full capacity test found a card that really was failing.
 
 Reports from other models are welcome.
 

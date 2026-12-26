@@ -62,8 +62,20 @@ static int right(unsigned chunk)
 
 static void wrong(Run *r, unsigned chunk)
 {
+    unsigned s = seed(chunk), words = 0, first = 0;
+    for (unsigned i = CHUNK / 4; i-- > 0;)
+        if (buf[i] != word(s, i))
+            words++, first = i;
+    if (r->bad < 20)
+        note("fill: wrong block at %u KB while %s: %u of %u words, first at word %u: %08x, not %08x", chunk * (CHUNK / 1024), r->reading ? "reading" : "writing", words, CHUNK / 4, first, buf[first], word(s, first));
     if (!r->bad++ || chunk < r->first_bad)
         r->first_bad = chunk;
+}
+
+static int on_battery(void)
+{
+    Battery b = battery_read();
+    return b.present && !b.plugged;
 }
 
 static int step(const Run *r) /* 0: stop */
@@ -89,6 +101,8 @@ static int step(const Run *r) /* 0: stop */
     }
     gfx_text(F_BODY, 16, 176, r->bad ? C_RED : C_GREEN, T("Wrong blocks: %u", "Hatalı blok: %u"), r->bad);
     gfx_text(F_BODY, 16, 206, C_AMBER, "%s", T("Do not remove the card and do not switch the PSP off.", "Kartı çıkarma ve PSP'yi kapatma."));
+    if (on_battery())
+        gfx_text(F_BODY, 16, 224, C_AMBER, "%s", T("Running on the battery: plugging in the charger is recommended.", "Pille çalışıyor: şarj aletini takman önerilir."));
     hint(12, B_CIRCLE, T("Stop (hold)", "Durdur (basılı tut)"));
     show();
     pressed();
@@ -98,7 +112,7 @@ static int step(const Run *r) /* 0: stop */
 static int battery_low(void)
 {
     Battery b = battery_read();
-    return b.present && !b.plugged && b.percent >= 0 && b.percent < 15;
+    return b.present && !b.plugged && b.percent >= 0 && b.percent < 20;
 }
 
 static int first_chunks(Run *r, int files) /* are the beginnings of all files so far still there? */
@@ -134,11 +148,14 @@ static int confirm(unsigned mb) /* 1: go */
             gfx_text(F_BODY, 28, 136, C_TEXT, T("To test: %u MB. At 10 MB/s that is about %u h %02u min.", "Test edilecek: %u MB. 10 MB/s hızda yaklaşık %u sa %02u dk."), mb, mb / 5 / 3600, mb / 5 % 3600 / 60);
         else
             gfx_text(F_BODY, 28, 136, C_AMBER, "%s", T("Not enough free space, or it could not be read.", "Boş alan yetersiz ya da okunamadı."));
-        gfx_text(F_BODY, 28, 160, C_AMBER, "%s", T("Plug in the charger. Do not remove the card meanwhile.", "Şarj aletini tak. Bu sırada kartı çıkarma."));
+        if (on_battery())
+            gfx_text(F_BODY, 28, 160, C_AMBER, "%s", T("Plugging in the charger is recommended: this can take hours.", "Şarj aletini takman önerilir: test saatler sürebilir."));
+        else
+            gfx_text(F_BODY, 28, 160, C_GREEN, "%s", T("The charger is plugged in.", "Şarj aleti takılı."));
         gfx_text(F_SMALL, 28, 184, C_DIM, "%s", T("If the PSP goes off in the middle, start this program again:", "PSP ortada kapanırsa bu programı yeniden aç:"));
         gfx_text(F_SMALL, 28, 198, C_DIM, "%s", T("it removes the leftover files by itself.", "kalan dosyaları kendisi siler."));
         if (battery_low())
-            gfx_text(F_BODY, 28, 216, C_RED, "%s", T("The battery is too low.", "Pil çok düşük."));
+            gfx_text(F_BODY, 28, 216, C_RED, "%s", T("The battery is below 20 %: plug in the charger first.", "Pil %20'nin altında: önce şarj aletini tak."));
         int x = hint(12, B_CIRCLE, T("Back", "Geri"));
         if (mb && !battery_low())
             hint(x, B_TRIANGLE, T("I have a copy, start", "Yedeğim var, başlat"));
@@ -161,7 +178,7 @@ void page_fill(void)
     int going = 1, files = 0;
     note("fill: %u MB", mb);
     scePowerLock(0);
-    for (r.reading = 0; r.reading < 2 && going && !r.error && (r.reading || !r.bad); r.reading += going && !r.error && !r.bad) {
+    for (r.reading = 0; r.reading < 2 && going && !r.error && (r.reading || !r.bad); r.reading += going && !r.error && (r.reading || !r.bad)) /* one reading only, with or without wrong blocks */ {
         SceUID f = -1;
         for (r.at = 0; r.at < r.chunks && going && !r.error; r.at++) {
             int i = r.at / FILE_CHUNKS, k = r.at % FILE_CHUNKS;
@@ -189,6 +206,10 @@ void page_fill(void)
             if (!r.reading && r.at >= 40)
                 for (unsigned s = seed(r.at - 40), j = 0; j < CHUNK / 4; j++)
                     buf[j] = word(s, j);
+#endif
+#ifdef FAULT_READ /* a fault that only the reading finds */
+            if (!r.reading && r.at == 50)
+                buf[7] ^= 1;
 #endif
             unsigned t = sceKernelGetSystemTimeLow();
             int n = r.reading ? sceIoRead(f, buf, CHUNK) : sceIoWrite(f, buf, CHUNK);

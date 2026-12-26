@@ -1,6 +1,7 @@
 /* PSP Health Check: battery, CPU, memory, memory card, UMD, Wi-Fi, microphone, controls, screen and sound.
  * A user mode program. In its own folder it writes health.txt, battery.csv, language.txt, screen-NN.bmp (L + R + SELECT) and, during the card tests only, health-test.tmp and health-fill-*.tmp. */
 #include <pspkernel.h>
+#include <math.h>
 #include <pspdisplay.h>
 #include <pspiofilemgr.h>
 #include <psppower.h>
@@ -289,6 +290,60 @@ static const char *test_about(int i)
     }
 }
 
+/* ---- the pulse of the first page ---- */
+enum { BEAT = 160, PULSE_UP = 54, PULSE_H = 80, PULSE_MS = 4200, PULSE_GAP = 22 };
+
+static float beat(int x) /* height of the line, up is positive */
+{
+    static const struct { float at, width, height; } part[] = {{38, 4.8f, 6.7f}, {68, 1.8f, -7.7f}, {73.6f, 2.2f, 48}, {80, 2.1f, -17.3f}, {112, 7.2f, 10.6f}};
+    float y = 0;
+    for (int i = 0; i < 5; i++) {
+        float d = (x % BEAT - part[i].at) / part[i].width;
+        if (d > -4 && d < 4)
+            y += part[i].height * expf(-d * d / 2);
+    }
+    return y;
+}
+
+/* The shape is worked out once; every picture only colours it. It runs from left to right with a gap ahead of its bright head. */
+static void pulse(int y)
+{
+    static unsigned char line[PULSE_H][SCREEN_W], glow[PULSE_H][SCREEN_W];
+    static int ready;
+    for (int i = 0; !ready && i < SCREEN_W; i += 2) {
+        float x0 = i, y0 = PULSE_UP - beat(i), dx = 2, dy = PULSE_UP - beat(i + 2) - y0;
+        for (int v = (int)(fminf(y0, y0 + dy) - 6); v <= fmaxf(y0, y0 + dy) + 6; v++)
+            for (int u = i - 5; u <= i + 7; u++) {
+                if (u < 0 || u >= SCREEN_W || v < 0 || v >= PULSE_H)
+                    continue;
+                float px = u + 0.5f - x0, py = v + 0.5f - y0, t = (px * dx + py * dy) / (dx * dx + dy * dy);
+                t = t < 0 ? 0 : t > 1 ? 1 : t;
+                px -= t * dx, py -= t * dy;
+                float d = sqrtf(px * px + py * py), a = 1.7f - d, g = (5 - d) / 5;
+                a = a < 0 ? 0 : a > 1 ? 1 : a;
+                g = g < 0 ? 0 : g * g * 0.55f;
+                if (a * 255 > line[v][u])
+                    line[v][u] = a * 255;
+                if (g * 255 > glow[v][u])
+                    glow[v][u] = g * 255;
+            }
+    }
+    ready = 1;
+    int head = (int)((unsigned long long)(now_ms() % PULSE_MS) * SCREEN_W / PULSE_MS);
+    for (int x = 0; x < SCREEN_W; x++) {
+        if (x > head && x < head + PULSE_GAP)
+            continue;
+        int behind = x <= head ? head - x : head + SCREEN_W - x, bright = 256 - 192 * behind / SCREEN_W;
+        unsigned c = RGB(88 - 6 * x / SCREEN_W, 166 + 42 * x / SCREEN_W, 255 - 125 * x / SCREEN_W); /* C_ACCENT to C_GREEN */
+        for (int v = 0; v < PULSE_H; v++) {
+            unsigned a = line[v][x] > glow[v][x] ? line[v][x] : glow[v][x];
+            if (a)
+                gfx_mix(x, y - PULSE_UP + v, c, a * bright >> 8);
+        }
+    }
+    gfx_disc(head, y - beat(head), 3.5f, RGB(225, 255, 240));
+}
+
 /* ---- first page: language; the last choice is offered first ---- */
 static void choose_language(void)
 {
@@ -309,18 +364,17 @@ static void choose_language(void)
         if (p & PSP_CTRL_CROSS)
             break;
         gfx_background();
-        gfx_center(F_BIG, 240, 34, C_TEXT, "PSP Health Check");
-        gfx_line(150, 78, 208, 78, 2, C_ACCENT);
-        gfx_line(208, 78, 218, 66, 2, C_ACCENT);
-        gfx_line(218, 66, 232, 92, 2, C_ACCENT);
-        gfx_line(232, 92, 244, 72, 2, C_ACCENT);
-        gfx_line(244, 72, 250, 78, 2, C_ACCENT);
-        gfx_line(250, 78, 330, 78, 2, C_ACCENT);
+        for (int i = 10; i < SCREEN_W; i += 20)
+            gfx_rect(i, 0, 1, SCREEN_H, RGB(23, 30, 51));
+        for (int i = 10; i < SCREEN_H; i += 20)
+            gfx_rect(0, i, SCREEN_W, 1, RGB(23, 30, 51));
+        gfx_center(F_BIG, 240, 28, C_TEXT, "PSP Health Check");
+        gfx_center(F_BODY, 240, 56, C_DIM, "%s", T("How is your PSP doing?", "PSP'n ne durumda?"));
+        pulse(138);
         for (int i = 0; i < 2; i++) {
-            int x = 70 + i * 176, on = turkish == i;
-            gfx_panel(x, 112, 164, 84, 10, on ? C_PANEL2 : C_PANEL, on ? C_ACCENT : C_LINE);
-            gfx_center(F_BIG, x + 82, 128, on ? C_TEXT : C_DIM, "%s", i ? "Türkçe" : "English");
-            gfx_center(F_SMALL, x + 82, 164, C_DIM, "%s", i ? "Dil" : "Language");
+            int x = 84 + i * 160, on = turkish == i;
+            gfx_panel(x, 178, 152, 40, 20, on ? C_PANEL2 : C_PANEL, on ? C_ACCENT : C_LINE);
+            gfx_center(F_BOLD, x + 76, 190, on ? C_TEXT : C_DIM, "%s", i ? "Türkçe" : "English");
         }
         hint(12, B_CROSS, T("Continue", "Devam"));
         gfx_right(F_BODY, 468, 247, C_DIM, "v" VERSION);
