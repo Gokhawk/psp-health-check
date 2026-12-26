@@ -175,7 +175,8 @@ void show_around(int top, int bottom)
         note("display error %08x", e);
     battery_sample();
     save_picture();
-    scePowerTick(PSP_POWER_TICK_ALL); /* stays awake, the display stays bright */
+    if (!battery_empty(3500)) /* nearly empty: the PSP may go to sleep by itself */
+        scePowerTick(PSP_POWER_TICK_ALL); /* stays awake, the display stays bright */
 }
 
 int ask(const char *title, const char *question, const char *more)

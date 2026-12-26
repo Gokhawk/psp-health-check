@@ -112,7 +112,7 @@ static int step(const Run *r) /* 0: stop */
 static int battery_low(void)
 {
     Battery b = battery_read();
-    return b.present && !b.plugged && b.percent >= 0 && b.percent < 20;
+    return b.present && !b.plugged && ((b.percent >= 0 && b.percent < 20) || battery_empty(3550));
 }
 
 static int first_chunks(Run *r, int files) /* are the beginnings of all files so far still there? */
@@ -155,7 +155,7 @@ static int confirm(unsigned mb) /* 1: go */
         gfx_text(F_SMALL, 28, 184, C_DIM, "%s", T("If the PSP goes off in the middle, start this program again:", "PSP ortada kapanırsa bu programı yeniden aç:"));
         gfx_text(F_SMALL, 28, 198, C_DIM, "%s", T("it removes the leftover files by itself.", "kalan dosyaları kendisi siler."));
         if (battery_low())
-            gfx_text(F_BODY, 28, 216, C_RED, "%s", T("The battery is below 20 %: plug in the charger first.", "Pil %20'nin altında: önce şarj aletini tak."));
+            gfx_text(F_BODY, 28, 216, C_RED, "%s", T("The battery is too low: plug in the charger first.", "Pil çok düşük: önce şarj aletini tak."));
         int x = hint(12, B_CIRCLE, T("Back", "Geri"));
         if (mb && !battery_low())
             hint(x, B_TRIANGLE, T("I have a copy, start", "Yedeğim var, başlat"));

@@ -27,7 +27,7 @@ English and Turkish, chosen on the first screen. [Türkçe açıklama](README.tr
 
 | Test | What it does |
 |---|---|
-| **Battery** | Charge, voltage, temperature, reported full capacity against a new battery, voltage graph over time; whether it charges when the charger is plugged in. Optional **game load** (△): a 3D scene, a busy CPU at 333 MHz and quiet sound show how long the battery lasts in games, and the graphics chip is checked with a picture that must always come out the same |
+| **Battery** | Charge, voltage, temperature, reported full capacity against a new battery, voltage graph over time; whether it charges when the charger is plugged in, and whether the voltage fits the percentage (a charge can end early while the gauge says 100 %). Optional **game load** (△): a 3D scene, a busy CPU at 333 MHz and quiet sound show how long the battery lasts in games, and the graphics chip is checked with a picture that must always come out the same |
 | **CPU and memory** | One minute of integer, FPU and VFPU work at 333 MHz, checked every round, then four patterns through the free main memory and the unused part of the video memory |
 | **Memory card** | Writes a 32 MB file of its own, reads it back twice, compares every word, deletes it; shows the speeds. Then 4 KB and 64 KB pieces in a random order: how long a small read takes, as in games. There is no reference for these yet, so they are shown without a verdict |
 | **Full card capacity** | Optional, on the memory card page: fills the free space, reads it back and deletes it. Finds counterfeit cards that are smaller than they claim |
@@ -55,10 +55,21 @@ You need a PSP that runs homebrew. Copy the `PSP` folder of the [release](https:
 
 and start it from the Game menu. You can also build it yourself.
 
+## Battery graph on a PC
+
+`tools/plot_battery.py` turns `battery.csv` into pictures, one for every start of the program that wrote measurements: voltage, percentage, remaining mAh, temperature and the speed of the game load. From ten minutes on it also works out the use in mAh per hour and how long a full battery would last.
+It needs Python 3 and [Matplotlib](https://matplotlib.org/).
+
+    python3 tools/plot_battery.py battery.csv
+
+The PNG files appear next to the CSV file; `--show` after the file name opens windows instead.
+
+![Battery graph of 53 minutes of game load](docs/plot.png)
+
 ## Good to know
 
-- **Copy your card to a PC before the full capacity test.** A counterfeit card loses data when it is written past its real size, and that can hit your games and saves. The test stops at the first loss it notices, but that may be too late. It can take hours; plug in the charger (on the battery it needs at least 20 %). If the PSP goes off in the middle, start the program again: it removes the leftover files.
-- **Capacity is what the battery itself reports**, not a measurement, and some batteries may report wrong values. For a real picture leave the battery page open for an hour without the charger, or run the game load for at least 30 minutes. Games differ: the result is an estimate.
+- **Copy your card to a PC before the full capacity test.** A counterfeit card loses data when it is written past its real size, and that can hit your games and saves. The test stops at the first loss it notices, but that may be too late. It can take hours; plug in the charger (on the battery it needs at least 20 % and 3.55 V). If the PSP goes off in the middle, start the program again: it removes the leftover files.
+- **Capacity is what the battery itself reports**, not a measurement, and some batteries may report wrong values. For a real picture leave the battery page open for an hour without the charger, or run the game load for at least 30 minutes. Games differ: the result is an estimate. The game load stops by itself at 3.50 V, when the battery is nearly empty whatever the gauge says.
 - The memory test covers the memory that is free for programs, not the part the system uses. The normal card test is a sample, not a scan of the whole card.
 - Only the PSP-3000 and the PSP Go have a built-in microphone. The PSP Go has no UMD drive, the PSP Street no Wi-Fi: the report leaves out what a model does not have.
 - The VFPU has no reference value from a PC: every round is compared with the first one, so it finds unstable hardware but not a fault that is always the same.
@@ -81,10 +92,10 @@ With the [PSPDEV](https://pspdev.github.io/) toolchain in the path:
 
 ## Contributors
 
-- [Gokhawk](https://github.com/Gokhawk): idea, design decisions and the tests on a real PSP
-- [Claude](https://claude.com/claude-code) (Anthropic): code, drawings and documentation
+- [Gokhawk](https://github.com/Gokhawk): project lead: idea, feature and design decisions, battery graph script, testing and bug finding on a real PSP, releases
+- [Claude](https://claude.com/claude-code) (Anthropic): code of the PSP program, fixes in the graph script, drawings and documentation
 
-This is an **AI-assisted** project: the code was written with Claude Code.
+This is an **AI-assisted** project: the PSP program was written with Claude Code.
 
 ## Licence
 

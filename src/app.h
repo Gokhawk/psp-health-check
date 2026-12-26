@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "gfx.h"
 
-#define VERSION "1.1.1"
+#define VERSION "1.1.2"
 
 extern int turkish;
 #define T(en, tr) (turkish ? (tr) : (en))
@@ -39,12 +39,14 @@ int ask(const char *title, const char *question, const char *more);  /* 1: no pr
 typedef struct { int present, charging, plugged, percent, minutes, mv, celsius, remain, full; } Battery;
 Battery battery_read(void);
 void battery_note(const char *why);
+int battery_empty(int limit_mv); /* on the battery and not above this voltage */
 void battery_csv(const char *load, int fps);
 void battery_sample(void);    /* called for every picture: keeps the history while any page is open */
 
 int drain(int *minutes, int *whole);
 void drain_reset(void);
 extern int load_minutes;      /* a full charge in games, 0: not timed */
+extern int load_stopped; /* why the last game load ended by itself; 1: hot, 2: battery */
 
 void page_battery(void);
 void page_load(void);

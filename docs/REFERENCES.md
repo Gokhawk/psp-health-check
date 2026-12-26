@@ -13,4 +13,4 @@
 | Model names | [SKU models](https://playstationdev.wiki/pspdevwiki/index.php/SKU_Models), column "Generation" |
 
 These limits are this program's own choice, not a standard: battery "good" from 80 % and "badly worn" below 60 %, stick "good" up to 20,
-card "slow" below 5 MB/s, battery shown in red from 45 °C, "does not charge" after 3 minutes with the charger below 90 %.
+card "slow" below 5 MB/s, battery shown in red from 45 °C, "charge incomplete?" when the voltage stays 60 mV below the usual one (3.84 V at 80 %, 3.92 V at 90 %, 4.01 V at 100 %, measured on one PSP-3000 with a used battery) five minutes after the charger was pulled, game load stopped at 3.50 V and the full capacity test at 3.55 V (about 10 and 25 minutes before the end in a complete run of the same battery), "does not charge" after 3 minutes with the charger below 90 %.

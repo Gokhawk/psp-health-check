@@ -35,7 +35,7 @@ int drain(int *minutes, int *whole)
 }
 
 void drain_reset(void) { drain_from = 0; }
-int load_minutes;
+int load_minutes, load_stopped;
 
 /* since the charger was plugged in */
 static unsigned charge_from;
@@ -58,6 +58,37 @@ static void charge_sample(const Battery *b, unsigned t)
         charge_seen = 1, charge_bad = 0;
     else if (!charge_seen && b->percent >= 0 && b->percent < 90 && t - charge_from > CHARGE_WAIT) /* a nearly full one may rest */
         charge_bad = 1;
+}
+
+/* A charge that ended early: the gauge jumps to 100 %, but the voltage is that of a battery with less in it.
+ * The curve is a PSP-3000 battery (1018 of 1200 mAh) running down with a quiet screen after a complete charge. */
+static int early;
+#ifdef FAKE_BATTERY
+enum { REST_MS = 5000, LOW_MS = 2000 };
+#else
+enum { REST_MS = 300000, LOW_MS = 60000 }; /* the voltage falls for a few minutes after every charge */
+#endif
+
+static int usual_mv(int percent) /* from 80 % up */
+{
+    static const short mv[] = {3840, 3885, 3920, 3960, 4010};
+    int i = (percent - 80) / 5, r = (percent - 80) % 5;
+    return i >= 4 ? mv[4] : mv[i] + (mv[i + 1] - mv[i]) * r / 5;
+}
+
+static void early_sample(const Battery *b, unsigned t)
+{
+    static unsigned low_from;
+    if (!b->present || b->plugged)
+        early = 0;
+    if (!drain_from || t - drain_from < REST_MS || b->percent < 80 || b->mv <= 0 || b->mv >= usual_mv(b->percent) - 60)
+        low_from = 0;
+    else if (!low_from)
+        low_from = t ? t : 1;
+    else if (t - low_from >= LOW_MS && !early) {
+        early = 1;
+        note("battery: %d mV at %d %%, usual %d: the last charge ended early or the battery is worn", b->mv, b->percent, usual_mv(b->percent));
+    }
 }
 
 enum { POINTS = 360 };
@@ -86,6 +117,14 @@ Battery battery_read(void)
     b.full = scePowerGetBatteryFullCapacity();
 #ifdef FAKE_BATTERY /* an emulator reports none of this */
     unsigned t = now_ms() / 100;
+#ifdef FAKE_EMPTY /* nearly empty, but the gauge says 40 % */
+    b = (Battery){1, 0, 0, 40, 100, 3560 - (int)t / 2, 28, 420, 1018};
+    return b;
+#endif
+#ifdef FAKE_EARLY /* full according to the gauge only */
+    b = (Battery){1, 0, 0, 99 - (int)t / 200, 276, 3925 - (int)t / 6, 28, 1010 - (int)t * 187 / 600, 1018};
+    return b;
+#endif
 #ifdef FAKE_CHARGER /* 1: charges, 2: does not */
     b = (Battery){1, FAKE_CHARGER == 1, 1, 40 + (int)t / 60, 0, 3800 + (int)t / 2, 33, 880, 1018};
     return b;
@@ -109,7 +148,7 @@ void battery_csv(const char *load, int fps)
     static int run;
     unsigned t = now_ms();
     char path[240], s[200];
-    if (last && t - last < 10000)
+    if ((last && t - last < 10000) || battery_empty(3450)) /* no writing when the PSP may go off any moment */
         return;
     last = t ? t : 1;
     snprintf(path, sizeof path, "%sbattery.csv", folder);
@@ -140,9 +179,20 @@ void battery_csv(const char *load, int fps)
     sceIoClose(f);
 }
 
+/* The voltage, evened out over about twenty pictures; the gauge can be 30 points too high, the voltage cannot.
+ * A PSP-3000 battery in a game: 3.55 V about 25 minutes before the end, 3.50 V about 10 minutes. */
+static float even_mv;
+
+int battery_empty(int limit_mv) { return even_mv > 0 && even_mv <= limit_mv; }
+
 void battery_sample(void)
 {
     unsigned t = now_ms();
+    Battery now = battery_read();
+    if (!now.present || now.plugged || now.mv <= 0)
+        even_mv = 0;
+    else
+        even_mv = even_mv > 0 ? even_mv + (now.mv - even_mv) * 0.05f : now.mv;
     if (points && t - last_point < step_ms)
         return;
     Battery b = battery_read();
@@ -151,6 +201,7 @@ void battery_sample(void)
         drain_from = 0;
     else if (!drain_from)
         drain_from = t, drain_percent = b.percent, drain_mah = b.remain;
+    early_sample(&b, t);
     if (!b.present || b.mv <= 0 || b.percent < 0)
         return;
     if (points == POINTS) { /* full: every second point stays, half as often from here on */
@@ -262,6 +313,9 @@ void page_battery(void)
             unsigned min = (now_ms() - charge_from) / 60000;
             gfx_text(F_SMALL, 240, 192, charge_bad ? C_RED : b.charging ? C_GREEN : C_TEXT, "%s", charge_bad ? T("Charger found, but it does not charge.", "Şarj aleti algılandı ama pil şarj olmuyor.") : b.charging ? T("Charger found, the battery is charging.", "Şarj aleti algılandı, pil şarj oluyor.") : b.percent >= 90 ? T("Charger found, the battery is nearly full.", "Şarj aleti algılandı, pil neredeyse dolu.") : T("Charger found, waiting for the charge...", "Şarj aleti algılandı, şarj bekleniyor..."));
             gfx_text(F_SMALL, 240, 206, C_TEXT, T("Since then: %u min, %+d%%, %+d mV", "O zamandan beri: %u dk, %%%+d, %+d mV"), min, b.percent - charge_percent, b.mv - charge_mv);
+        } else if (load_stopped) {
+            gfx_text(F_SMALL, 240, 192, C_AMBER, "%s", load_stopped == 1 ? T("The game load stopped: too hot.", "Oyun yükü durdu: PSP çok ısındı.") : T("The game load stopped: battery nearly empty.", "Oyun yükü durdu: pil bitmek üzere."));
+            gfx_text(F_SMALL, 240, 206, C_AMBER, "%s", load_stopped == 1 ? T("Let the PSP cool down.", "PSP'nin soğumasını bekle.") : T("Switch the PSP off and charge it.", "PSP'yi kapat ve şarj et."));
         } else if (lost) {
             gfx_text(F_SMALL, 240, 192, C_TEXT, T("Lost %d%% in %d min without the charger.", "Şarj aletsiz %%%d düştü (%d dk)."), lost, minutes);
             gfx_text(F_SMALL, 240, 206, C_TEXT, T("A full charge at this load: about %d h %02d min", "Bu yükte dolu pil: yaklaşık %d sa %02d dk"), whole / 60, whole % 60);
@@ -269,7 +323,9 @@ void page_battery(void)
             gfx_text(F_SMALL, 240, 192, C_DIM, "%s", T("Leave this page open for an hour without the", "Bu sayfayı şarj aleti takılı değilken 1 saat"));
             gfx_text(F_SMALL, 240, 206, C_DIM, "%s", T("charger to time it. Plug it in to test charging.", "açık bırak. Şarj testi için şarj aletini tak."));
         }
-        if (load_minutes)
+        if (early)
+            gfx_text(F_SMALL, 240, 220, C_AMBER, T("Low voltage for %d%%: charge incomplete?", "%%%d için voltaj düşük: şarj eksik mi?"), b.percent);
+        else if (load_minutes)
             gfx_text(F_SMALL, 240, 220, C_GREEN, T("In games: about %d h %02d min", "Oyunda: yaklaşık %d sa %02d dk"), load_minutes / 60, load_minutes % 60);
         else
             gfx_text(F_SMALL, 240, 220, C_DIM, "%s", T("Capacity is what the battery itself reports.", "Kapasite, pilin kendi bildirdiği değerdir."));
@@ -285,7 +341,7 @@ void page_battery(void)
         finish(TEST_BATTERY, UNFINISHED, "%s", T("capacity not reported", "kapasite okunamadı"));
     else
         finish(TEST_BATTERY, charge_bad ? FAULTY : h >= 80 ? GOOD : h >= 60 ? WORN : FAULTY, T("%d mAh, %d%% of new%s", "%d mAh (yeniye göre %%%d)%s"), b.full, h,
-               charge_bad ? T(", does not charge", ", şarj olmuyor") : charge_seen ? T(", charging works", ", şarj çalışıyor") : "");
+               charge_bad ? T(", does not charge", ", şarj olmuyor") : early ? T(", charge incomplete?", ", şarj eksik mi?") : charge_seen ? T(", charging works", ", şarj çalışıyor") : "");
     note("charging: seen %d, refused %d", charge_seen, charge_bad);
     if (charge_bad)
         advise(TEST_BATTERY, T("The charger is found, but the battery takes no charge.", "Şarj aleti algılanıyor ama pil şarj olmuyor."), T("Clean the battery contacts, then try another charger or battery.", "Pil temaslarını temizle; sonra başka şarj aleti ya da pil dene."));
@@ -293,4 +349,6 @@ void page_battery(void)
         advise(TEST_BATTERY, T("Much of the capacity is gone. A new battery is worth it.", "Kapasitenin çoğu gitmiş. Yeni bir pil almaya değer."), T("Take it out at once if it is swollen.", "Pil şişmişse hemen çıkar."));
     else if (b.present && b.full > 0 && h < 80)
         advise(TEST_BATTERY, T("Worn, but usable. Replace it when it runs out too soon.", "Yıpranmış ama kullanılır. Çabuk bitmeye başlarsa değiştir."), T("Take it out at once if it is swollen.", "Pil şişmişse hemen çıkar."));
+    else if (early)
+        advise(TEST_BATTERY, T("Gauge too high: the PSP may go off without warning. Save often.", "Gösterge fazla sayıyor: PSP uyarmadan kapanabilir, sık kaydet."), T("Charge it with the PSP off. No better? The battery is worn.", "PSP kapalıyken şarj et. Yine böyleyse pil yıpranmıştır."));
 }
