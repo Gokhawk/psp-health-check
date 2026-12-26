@@ -3,22 +3,32 @@
 A small homebrew program that checks the hardware of a PlayStation Portable: useful for an old PSP from the drawer or before buying a used one.
 English and Turkish, chosen on the first screen. [Türkçe açıklama](README.tr.md)
 
+**[Download the latest release](https://github.com/Gokhawk/psp-health-check/releases/latest)**: get the zip under "Assets" and copy its `PSP` folder to the root of the memory card.
+
 | | |
 |---|---|
 | ![Menu](docs/menu.png) | ![Battery](docs/battery.png) |
 | ![Status report](docs/report.png) | ![What to do](docs/advice.png) |
 | ![UMD drive](docs/umd.png) | ![Microphone](docs/mic.png) |
 | ![CPU and memory](docs/stress.png) | ![Buttons and stick](docs/controls.png) |
+| ![Game load](docs/load.png) | |
 
 *Screenshots from an emulator; battery values and errors in them are examples.*
+
+**On a real PSP-3000** (in Turkish), taken with L + R + SELECT; the text report of that run: [docs/sample-health.txt](docs/sample-health.txt). Its 53 minutes of game load ran with an earlier, heavier scene at 20 pictures a second; the released one runs at 30
+
+| | |
+|---|---|
+| ![Status report on a PSP-3000](docs/real-report.png) | ![Battery after 53 minutes of game load](docs/real-battery.png) |
+| ![Memory card test on a PSP-3000](docs/real-card.png) | ![Game load on a PSP-3000](docs/real-load.png) |
 
 ## What it checks
 
 | Test | What it does |
 |---|---|
-| **Battery** | Charge, voltage, temperature, reported full capacity against a new battery, voltage graph over time; whether it charges when the charger is plugged in |
+| **Battery** | Charge, voltage, temperature, reported full capacity against a new battery, voltage graph over time; whether it charges when the charger is plugged in. Optional **game load** (△): a 3D scene, a busy CPU at 333 MHz and quiet sound show how long the battery lasts in games, and the graphics chip is checked with a picture that must always come out the same |
 | **CPU and memory** | One minute of integer, FPU and VFPU work at 333 MHz, checked every round, then four patterns through the free main memory and the unused part of the video memory |
-| **Memory card** | Writes a 32 MB file of its own, reads it back twice, compares every word, deletes it; shows the speeds |
+| **Memory card** | Writes a 32 MB file of its own, reads it back twice, compares every word, deletes it; shows the speeds. Then 4 KB and 64 KB pieces in a random order: how long a small read takes, as in games. There is no reference for these yet, so they are shown without a verdict |
 | **Full card capacity** | Optional, on the memory card page: fills the free space, reads it back and deletes it. Finds counterfeit cards that are smaller than they claim |
 | **UMD drive** | Reads 48 places spread over a disc twice and compares them; shows errors and the speed. Nothing of the disc is saved |
 | **Wi-Fi** | Counts the 2.4 GHz networks in range and shows the strength of the best one |
@@ -34,20 +44,20 @@ The program reads the model by itself; without custom firmware it asks for it. T
 
 Nothing is collected or sent. The Wi-Fi test only listens for networks: it joins none and reads neither their names nor any address.
 The recording of the microphone test stays in memory and is wiped when the page closes. The program reads no user name, account or serial number.
-The measurements go to `health.txt` in its own folder, which stays on your memory card; delete it whenever you like.
+The measurements go to `health.txt` and, from the battery page and the game load, every ten seconds to `battery.csv` (for a graph on a PC). Both are in its own folder and stay on your memory card; delete them whenever you like. L + R + SELECT saves a picture of the screen there.
 
 ## Installing
 
-You need a PSP that runs homebrew. Copy the folder to the memory card so that you have
+You need a PSP that runs homebrew. Copy the `PSP` folder of the [release](https://github.com/Gokhawk/psp-health-check/releases/latest) to the root of the memory card so that you have
 
     PSP/GAME/PSPHealthCheck/EBOOT.PBP
 
-and start it from the Game menu. `EBOOT.PBP` comes from a release, or from building it yourself.
+and start it from the Game menu. You can also build it yourself.
 
 ## Good to know
 
 - **Copy your card to a PC before the full capacity test.** A counterfeit card loses data when it is written past its real size, and that can hit your games and saves. The test stops at the first loss it notices, but that may be too late. It can take hours; plug in the charger. If the PSP goes off in the middle, start the program again: it removes the leftover files.
-- **Capacity is what the battery itself reports**, not a measurement, and some batteries may report wrong values. For a real picture leave the battery page open for an hour without the charger.
+- **Capacity is what the battery itself reports**, not a measurement, and some batteries may report wrong values. For a real picture leave the battery page open for an hour without the charger, or run the game load for at least 30 minutes. Games differ: the result is an estimate.
 - The memory test covers the memory that is free for programs, not the part the system uses. The normal card test is a sample, not a scan of the whole card.
 - Only the PSP-3000 and the PSP Go have a built-in microphone. The PSP Go has no UMD drive, the PSP Street no Wi-Fi: the report leaves out what a model does not have.
 - The VFPU has no reference value from a PC: every round is compared with the first one, so it finds unstable hardware but not a fault that is always the same.

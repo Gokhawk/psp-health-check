@@ -1,0 +1,45 @@
+---- PSP Health Check 1.1, firmware 06060110, free memory 38444 KB
+screen on, clock 00000000
+model PSP-3000 (generation value 3)
+battery start: t 10 s, present 1 charging 0 plugged 0, 60 %, 177 min, 3750 mV, 26 C, remain 554 mAh, full 1018 mAh
+card: 32 MB, write 2541 ms, read 1963 and 1963 ms, slowest 256 KB 143527 us, 0 wrong words, error 00000000 in step 4, removed 00000000
+card, random reads: 512 of 4 KB 1511 us on average, slowest 3140 us; 128 of 64 KB 5056 us on average
+RESULT memory card: GOOD
+battery page: t 47 s, present 1 charging 0 plugged 0, 60 %, 129 min, 3730 mV, 26 C, remain 552 mAh, full 1018 mAh
+battery game load start: t 49 s, present 1 charging 0 plugged 0, 60 %, 129 min, 3730 mV, 26 C, remain 552 mAh, full 1018 mAh
+battery game load: t 109 s, present 1 charging 0 plugged 0, 59 %, 125 min, 3725 mV, 26 C, remain 549 mAh, full 1018 mAh
+game load: 20 pictures a second, 0 of 6 checked pictures wrong
+battery game load: t 169 s, present 1 charging 0 plugged 0, 59 %, 125 min, 3730 mV, 26 C, remain 542 mAh, full 1018 mAh
+game load: 20 pictures a second, 0 of 12 checked pictures wrong
+(... two lines like these every minute ...)
+battery game load end: t 3239 s, present 1 charging 0 plugged 0, 39 %, 98 min, 3666 mV, 28 C, remain 363 mAh, full 1018 mAh
+game load: 3190 s, 20 pictures a second, 0 of 319 checked pictures wrong
+game load drain: 19 % in 53 min, a full charge about 285 min
+battery watch: t 3239 s, present 1 charging 0 plugged 0, 39 %, 98 min, 3666 mV, 28 C, remain 363 mAh, full 1018 mAh
+battery page closed: t 3287 s, present 1 charging 0 plugged 0, 39 %, 88 min, 3671 mV, 27 C, remain 358 mAh, full 1018 mAh
+RESULT battery: GOOD
+charging: seen 0, refused 0
+stress: clock 333 MHz, bus 166 MHz, vfpu 36f4676a
+battery before load: t 3293 s, present 1 charging 0 plugged 0, 39 %, 88 min, 3671 mV, 27 C, remain 358 mAh, full 1018 mAh
+cpu: 80 rounds, 0 wrong; battery before 3671 mV 27 C, lowest 3671 mV, highest 27 C
+ram: 37888 KB (0429a515) in 4 patterns, 0 wrong words, first at 00000000
+vram: 960 of 2048 KB in 4 patterns, 0 wrong words, first at 00000000
+battery after load: t 3358 s, present 1 charging 0 plugged 0, 38 %, 90 min, 3671 mV, 27 C, remain 355 mAh, full 1018 mAh
+RESULT cpu and memory: GOOD
+mic: init 00000000, channel 7
+mic: recorded 00000000, peak 32760
+mic: recorded 00000000, peak 32761
+mic: recorded 00000000, peak 32761
+mic: recorded 00000000, peak 18180
+RESULT microphone: GOOD
+wifi: scan 1: 1 (00000001), strongest 57 %
+wifi: 5 of 5 steps, error 00000000, switch seen off 1 on 1
+RESULT wi-fi: GOOD
+sound: channel 7
+sound: played left 1 both 1 right 1, socket seen empty 1 plugged 0
+RESULT sound: GOOD
+screen: 7 of 7 pictures shown
+RESULT screen: GOOD
+controls: seen 0000f3f9, never pressed 00000000; stick rest +2 +3, reach x 0-255 y 0-255
+RESULT controls: GOOD
+battery end: t 3497 s, present 1 charging 0 plugged 0, 37 %, 100 min, 3666 mV, 27 C, remain 347 mAh, full 1018 mAh

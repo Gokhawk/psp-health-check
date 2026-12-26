@@ -1,4 +1,8 @@
+#include <pspkernel.h>
+#include <pspiofilemgr.h>
 #include <psppower.h>
+#include <stdlib.h>
+#include <string.h>
 #include "app.h"
 
 /* drain since the charger was pulled */
@@ -7,7 +11,7 @@ static int drain_percent, drain_mah;
 
 /* Percent lost, 0: too early to say; *whole: minutes a full charge would last at this load.
  * From the mAh if there are any: a PSP-3000 showed 100 % for 18 minutes while 65 mAh were already gone. */
-static int drain(int *minutes, int *whole)
+int drain(int *minutes, int *whole)
 {
     Battery b = battery_read();
 #ifdef FAKE_BATTERY
@@ -29,6 +33,9 @@ static int drain(int *minutes, int *whole)
     *whole = *minutes * 100 / lost;
     return lost;
 }
+
+void drain_reset(void) { drain_from = 0; }
+int load_minutes;
 
 /* since the charger was plugged in */
 static unsigned charge_from;
@@ -93,6 +100,44 @@ void battery_note(const char *why)
     Battery b = battery_read();
     note("battery %s: t %u s, present %d charging %d plugged %d, %d %%, %d min, %d mV, %d C, remain %d mAh, full %d mAh", why, now_ms() / 1000,
          b.present, b.charging, b.plugged, b.percent, b.minutes, b.mv, b.celsius, b.remain, b.full);
+}
+
+/* a line in battery.csv every ten seconds, for a graph on a PC; run: counts the starts of the program that wrote one */
+void battery_csv(const char *load, int fps)
+{
+    static unsigned last;
+    static int run;
+    unsigned t = now_ms();
+    char path[240], s[200];
+    if (last && t - last < 10000)
+        return;
+    last = t ? t : 1;
+    snprintf(path, sizeof path, "%sbattery.csv", folder);
+    if (!run) {
+        run = 1;
+        SceUID f = sceIoOpen(path, PSP_O_RDONLY, 0777);
+        if (f >= 0) { /* the last line begins with its run */
+            if (sceIoLseek32(f, -(int)sizeof s + 1, PSP_SEEK_END) < 0)
+                sceIoLseek32(f, 0, PSP_SEEK_SET);
+            int n = sceIoRead(f, s, sizeof s - 1);
+            sceIoClose(f);
+            while (n > 0 && s[n - 1] == '\n')
+                n--;
+            s[n > 0 ? n : 0] = 0;
+            char *line = strrchr(s, '\n');
+            run = atoi(line ? line + 1 : s) + 1;
+        }
+    }
+    SceUID f = sceIoOpen(path, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_APPEND, 0777);
+    if (f < 0)
+        return;
+    Battery b = battery_read();
+    int n = 0;
+    if (sceIoLseek32(f, 0, PSP_SEEK_END) == 0)
+        n = snprintf(s, sizeof s, "run,seconds,load,percent,millivolts,celsius,remaining_mah,full_mah,plugged_in,charging,pictures_per_second\n");
+    n += snprintf(s + n, sizeof s - n, "%d,%u,%s,%d,%d,%d,%d,%d,%d,%d,%d\n", run, t / 1000, load, b.percent, b.mv, b.celsius, b.remain, b.full, b.plugged, b.charging, fps);
+    sceIoWrite(f, s, n);
+    sceIoClose(f);
 }
 
 void battery_sample(void)
@@ -172,10 +217,13 @@ void page_battery(void)
         unsigned p = pressed();
         if (p & PSP_CTRL_CIRCLE)
             break;
+        if (p & PSP_CTRL_TRIANGLE)
+            page_load();
         if (now_ms() - last > 60000) {
             last = now_ms();
             battery_note("watch");
         }
+        battery_csv("light", 0);
         Battery b = battery_read();
         charge_sample(&b, now_ms()); /* every picture: the history alone looks only every few seconds */
         const char *none = T("not reported", "okunamadı");
@@ -221,8 +269,11 @@ void page_battery(void)
             gfx_text(F_SMALL, 240, 192, C_DIM, "%s", T("Leave this page open for an hour without the", "Bu sayfayı şarj aleti takılı değilken 1 saat"));
             gfx_text(F_SMALL, 240, 206, C_DIM, "%s", T("charger to time it. Plug it in to test charging.", "açık bırak. Şarj testi için şarj aletini tak."));
         }
-        gfx_text(F_SMALL, 240, 220, C_DIM, "%s", T("Capacity is what the battery itself reports.", "Kapasite, pilin kendi bildirdiği değerdir."));
-        hint(12, B_CIRCLE, T("Back", "Geri"));
+        if (load_minutes)
+            gfx_text(F_SMALL, 240, 220, C_GREEN, T("In games: about %d h %02d min", "Oyunda: yaklaşık %d sa %02d dk"), load_minutes / 60, load_minutes % 60);
+        else
+            gfx_text(F_SMALL, 240, 220, C_DIM, "%s", T("Capacity is what the battery itself reports.", "Kapasite, pilin kendi bildirdiği değerdir."));
+        hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_TRIANGLE, T("Game load (3D, CPU, sound)", "Oyun yükü (3D, işlemci, ses)"));
         show();
     }
     Battery b = battery_read();

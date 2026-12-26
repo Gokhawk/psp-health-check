@@ -1,33 +1,38 @@
-/* Writes a file of its own to the memory card, reads it back twice and deletes it. No other file is opened. */
+/* Writes a file of its own to the memory card, reads it back twice, then small pieces in a random order, and deletes it. No other file is opened. */
 #include <pspkernel.h>
 #include <pspiofilemgr.h>
 #include <psppower.h>
 #include <stdio.h>
 #include "app.h"
 
-enum { CHUNK = 256 * 1024, TOTAL = 32 << 20 };
+enum { CHUNK = 256 * 1024, TOTAL = 32 << 20, SMALL = 4096, SMALLS = 512, MIDDLE = 65536, MIDDLES = 128 };
 static unsigned buf[CHUNK / 4] __attribute__((aligned(64)));
 
 static unsigned word(unsigned i) { return (i ^ i >> 15) * 2654435761u + 12345; }
 
 static unsigned speed(unsigned ms) { return ms ? (unsigned)((unsigned long long)TOTAL * 10000 / ms >> 20) : 0; } /* tenths of MB/s */
 
-typedef struct { int phase; unsigned done, ms[3], slowest, wrong[3]; int error; } Run;
+typedef struct { int phase; unsigned done, ms[3], slowest, wrong[4]; int error; unsigned small_us, small_worst, middle_us; } Run; /* us: all reads of a size together */
 
 static void draw(const Run *r, int over)
 {
-    const char *name[] = {T("Write", "Yazma"), T("Read", "Okuma"), T("Read again", "Tekrar okuma")};
+    const char *name[] = {T("Write", "Yazma"), T("Read", "Okuma"), T("Read again", "Tekrar okuma"), T("Random read", "Rastgele okuma")};
     header(T("Memory card", "Hafıza kartı"));
-    for (int i = 0; i < 3; i++) {
-        int y = 46 + i * 50, on = !over && r->phase == i;
-        gfx_panel(12, y, 456, 44, 8, C_PANEL, on ? C_ACCENT : C_LINE);
-        gfx_disc(32, y + 22, 6, r->wrong[i] || (r->error && r->phase == i) ? C_RED : r->phase > i ? C_GREEN : on ? C_ACCENT : C_DIM);
-        gfx_text(F_BOLD, 50, y + 14, C_TEXT, "%s", name[i]);
+    for (int i = 0; i < 4; i++) {
+        int y = 38 + i * 41, on = !over && r->phase == i;
+        gfx_panel(12, y, 456, 37, 8, C_PANEL, on ? C_ACCENT : C_LINE);
+        gfx_disc(32, y + 18, 6, r->wrong[i] || (r->error && r->phase == i) ? C_RED : r->phase > i ? C_GREEN : on ? C_ACCENT : C_DIM);
+        gfx_text(F_BOLD, 50, y + 10, C_TEXT, "%s", name[i]);
         if (on)
-            gfx_bar(220, y + 19, 230, 6, r->done >> 10, TOTAL >> 10, C_ACCENT);
-        else if (r->phase > i && r->ms[i]) {
+            gfx_bar(220, y + 15, 230, 6, r->done >> 10, TOTAL >> 10, C_ACCENT);
+        else if (i == 3 && r->phase > i && r->middle_us) {
+            unsigned a = r->small_us / SMALLS / 10, w = r->small_worst / 100, v = (unsigned)((unsigned long long)MIDDLE * MIDDLES * 10000000 / r->middle_us >> 20);
+            const char *d = T(".", ",");
+            gfx_right(F_BODY, 450, y + 3, C_TEXT, T("4 KB: %u%s%02u ms, slowest %u%s%u ms", "4 KB: %u%s%02u ms, en yavaş %u%s%u ms"), a / 100, d, a % 100, w / 10, d, w % 10);
+            gfx_right(F_BODY, 450, y + 18, C_TEXT, "64 KB: %u%s%u MB/s", v / 10, d, v % 10);
+        } else if (i < 3 && r->phase > i && r->ms[i]) {
             unsigned v = speed(r->ms[i]);
-            gfx_right(F_BOLD, 450, y + 14, C_TEXT, "%u%s%u MB/s", v / 10, T(".", ","), v % 10);
+            gfx_right(F_BOLD, 450, y + 10, C_TEXT, "%u%s%u MB/s", v / 10, T(".", ","), v % 10);
         }
     }
 }
@@ -40,6 +45,37 @@ static int step(Run *r) /* 0: stop */
     show();
     pressed();
     return !quit && !(pad.Buttons & PSP_CTRL_CIRCLE);
+}
+
+/* small pieces from places all over the file, as games read them; 0: stopped */
+static int random_reads(Run *r, SceUID f)
+{
+    unsigned x = 2463534242u;
+    for (int i = 0; i < SMALLS + MIDDLES && !r->error; i++) {
+        int bytes = i < SMALLS ? SMALL : MIDDLE;
+        r->done = (unsigned)((unsigned long long)TOTAL * i / (SMALLS + MIDDLES));
+        if (!(i & 15) && !step(r))
+            return 0;
+        x ^= x << 13, x ^= x >> 17, x ^= x << 5;
+        unsigned at = x % (TOTAL / bytes) * bytes, t = sceKernelGetSystemTimeLow();
+        int e = sceIoLseek32(f, at, PSP_SEEK_SET), n = e < 0 ? e : sceIoRead(f, buf, bytes);
+        t = sceKernelGetSystemTimeLow() - t;
+        if (n != bytes)
+            r->error = n < 0 ? n : -1;
+        if (i < SMALLS) {
+            r->small_us += t;
+            if (t > r->small_worst)
+                r->small_worst = t;
+        } else
+            r->middle_us += t;
+#ifdef FAULT
+        if (i == 5)
+            buf[9] ^= 4;
+#endif
+        for (int k = 0; !r->error && k < bytes / 4; k++)
+            r->wrong[3] += buf[k] != word(at / 4 + k);
+    }
+    return 1;
 }
 
 void page_card(void)
@@ -61,7 +97,7 @@ void page_card(void)
         header(T("Memory card", "Hafıza kartı"));
         gfx_panel(12, 46, 456, 150, 8, C_PANEL, C_LINE);
         gfx_text(F_BOLD, 28, 60, C_TEXT, "%s", T("Write and read test", "Yazma ve okuma testi"));
-        gfx_text(F_BODY, 28, 86, C_TEXT, "%s", T("Writes a 32 MB file of its own, reads it back twice and deletes it.", "32 MB'lık kendi dosyasını yazar, iki kez okur ve siler."));
+        gfx_text(F_BODY, 28, 86, C_TEXT, "%s", T("Writes a 32 MB file of its own, reads it in order and in small pieces, deletes it.", "32 MB'lık kendi dosyasını yazar, sırayla ve küçük parçalarla okur, siler."));
         gfx_text(F_BODY, 28, 106, C_TEXT, "%s", T("Your games, saves and other files are not opened.", "Oyunlarına, kayıtlarına ve öteki dosyalarına dokunmaz."));
         gfx_text(F_BODY, 28, 136, C_AMBER, "%s", T("Do not remove the card and do not switch the PSP off meanwhile.", "Bu sırada kartı çıkarma ve PSP'yi kapatma."));
         gfx_text(F_SMALL, 28, 164, C_DIM, "%s", T("A sample of the card. The full capacity test finds counterfeit cards.", "Kartın bir örneğine bakar. Sahte kartları tam kapasite testi bulur."));
@@ -71,13 +107,15 @@ void page_card(void)
     if (quit)
         return;
     scePowerLock(0); /* no sleep in the middle of a write */
-    for (r.phase = 0; r.phase < 3 && going && !r.error; r.phase += going && !r.error) {
+    for (r.phase = 0; r.phase < 4 && going && !r.error; r.phase += going && !r.error) {
         SceUID f = sceIoOpen(path, r.phase ? PSP_O_RDONLY : PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
         if (f < 0) {
             r.error = f;
             break;
         }
-        for (r.done = 0; r.done < TOTAL && going && !r.error; r.done += CHUNK) {
+        if (r.phase == 3)
+            going = random_reads(&r, f);
+        for (r.done = 0; r.phase < 3 && r.done < TOTAL && going && !r.error; r.done += CHUNK) {
             if (!(r.done & 0xfffff) && !(going = step(&r)))
                 break;
             if (!r.phase)
@@ -102,11 +140,12 @@ void page_card(void)
         if (e < 0 && !r.error)
             r.error = e;
     }
-    unsigned wrong = r.wrong[1] + r.wrong[2];
+    unsigned wrong = r.wrong[1] + r.wrong[2] + r.wrong[3];
     int gone = sceIoRemove(path);
     scePowerUnlock(0);
     note("card: %u MB, write %u ms, read %u and %u ms, slowest 256 KB %u us, %u wrong words, error %08x in step %d, removed %08x%s", TOTAL >> 20, r.ms[0], r.ms[1],
          r.ms[2], r.slowest, wrong, r.error, r.phase, gone, going ? "" : "; STOPPED");
+    note("card, random reads: %d of 4 KB %u us on average, slowest %u us; %d of 64 KB %u us on average", SMALLS, r.small_us / SMALLS, r.small_worst, MIDDLES, r.middle_us / MIDDLES);
     if (wrong)
         finish(TEST_CARD, FAULTY, T("wrong words read: %u", "%u hatalı veri okundu"), wrong);
     else if (r.error)

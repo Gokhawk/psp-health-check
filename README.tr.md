@@ -2,13 +2,22 @@
 
 PSP'nin donanımını kontrol eden küçük bir homebrew programı. Çekmeceden çıkan eski bir PSP için ya da ikinci el alırken işe yarar. Dil (İngilizce / Türkçe) ilk ekranda seçilir. [English](README.md)
 
+**[Son sürümü indir](https://github.com/Gokhawk/psp-health-check/releases/latest)**: "Assets" altındaki zip'i indir, içindeki `PSP` klasörünü hafıza kartının ana dizinine kopyala.
+
+PSP-3000'den gerçek ekranlar (L + R + SELECT ile alındı), aynı denemenin metin raporu: [docs/sample-health.txt](docs/sample-health.txt). Rapordaki 53 dakikalık oyun yükü daha ağır olan önceki sahneyle, 20 kare/sn hızda çalıştı; yayımlanan sürüm 30 kare/sn çalışır
+
+| | |
+|---|---|
+| ![Durum raporu](docs/real-report.png) | ![53 dakikalık oyun yükünden sonra pil](docs/real-battery.png) |
+| ![Hafıza kartı testi](docs/real-card.png) | ![Oyun yükü](docs/real-load.png) |
+
 ## Neleri kontrol eder
 
 | Test | Ne yapar |
 |---|---|
-| **Pil** | Doluluk, voltaj, sıcaklık, yeni pile göre bildirilen kapasite, zamana göre voltaj grafiği; şarj aleti takılınca şarj olup olmadığı |
+| **Pil** | Doluluk, voltaj, sıcaklık, yeni pile göre bildirilen kapasite, zamana göre voltaj grafiği; şarj aleti takılınca şarj olup olmadığı. İsteğe bağlı **oyun yükü** (△): 3D sahne, 333 MHz'de meşgul işlemci ve hafif sesle pilin oyunda ne kadar dayanacağını gösterir; grafik işlemcisini de hep aynı çıkması gereken bir kareyle denetler |
 | **İşlemci ve bellek** | 333 MHz'de 1 dakika tam sayı, FPU ve VFPU hesabı; ardından boş ana bellekte ve görüntü belleğinin kullanılmayan kısmında 4 desen |
-| **Hafıza kartı** | 32 MB'lık kendi dosyasını yazar, iki kez okuyup karşılaştırır, siler; hızları gösterir |
+| **Hafıza kartı** | 32 MB'lık kendi dosyasını yazar, iki kez okuyup karşılaştırır, siler; hızları gösterir. Ardından 4 KB ve 64 KB'lık parçaları rastgele sırayla okur: oyunlardaki gibi küçük bir okumanın kaç ms sürdüğü. Bunlar için henüz referans yok, bu yüzden yorumsuz gösterilir |
 | **Kartın tam kapasitesi** | İsteğe bağlı, hafıza kartı sayfasında: boş alanı doldurur, geri okur, siler. Söylediğinden küçük olan sahte kartları bulur |
 | **UMD sürücüsü** | Diske yayılmış 48 yeri iki kez okuyup karşılaştırır, hataları ve hızı gösterir. Diskten hiçbir şey kaydetmez |
 | **Wi-Fi** | Çevredeki 2,4 GHz ağları sayar, en güçlüsünün sinyalini gösterir |
@@ -21,7 +30,7 @@ PSP'nin donanımını kontrol eden küçük bir homebrew programı. Çekmeceden 
 
 ## Gizlilik
 
-Hiçbir veri toplanmaz ya da gönderilmez. Wi-Fi testi yalnızca çevreyi dinler: hiçbir ağa bağlanmaz, ağ adı ya da adres okumaz. Mikrofon kaydı bellekte kalır ve sayfa kapanınca silinir. Program kullanıcı adı, hesap ya da seri numarası okumaz. Ölçümler yalnızca programın klasöründeki `health.txt` dosyasına yazılır ve hafıza kartında kalır, istediğin zaman silebilirsin.
+Hiçbir veri toplanmaz ya da gönderilmez. Wi-Fi testi yalnızca çevreyi dinler: hiçbir ağa bağlanmaz, ağ adı ya da adres okumaz. Mikrofon kaydı bellekte kalır ve sayfa kapanınca silinir. Program kullanıcı adı, hesap ya da seri numarası okumaz. Ölçümler yalnızca programın klasöründeki `health.txt` dosyasına, pil sayfası ve oyun yükü sırasında 10 saniyede bir `battery.csv` dosyasına (PC'de grafik için) yazılır; hafıza kartında kalır, istediğin zaman silebilirsin. L + R + SELECT ekranın resmini aynı klasöre kaydeder.
 
 ## Kurulum
 
@@ -30,7 +39,7 @@ Homebrew çalıştırabilen bir PSP gerekir. `EBOOT.PBP` dosyasını karta `PSP/
 ## Bilmen gerekenler
 
 - **Tam kapasite testinden önce kartını PC'ye yedekle.** Sahte bir kart gerçek boyutundan fazlası yazılınca veri kaybeder; bu, oyunlarını ve kayıtlarını da bozabilir. Test saatler sürebilir, şarj aletini tak. PSP ortada kapanırsa programı yeniden aç, kalan dosyaları siler.
-- **Kapasite, pilin kendi bildirdiği değerdir**, ölçüm değildir. Gerçek durum için pil sayfasını şarj aleti takılı değilken 1 saat açık bırak.
+- **Kapasite, pilin kendi bildirdiği değerdir**, ölçüm değildir. Gerçek durum için pil sayfasını şarj aleti takılı değilken 1 saat açık bırak ya da oyun yükünü en az 30 dakika çalıştır. Her oyun farklıdır, sonuç bir tahmindir.
 - Bellek testi programlara ayrılan boş belleği, normal kart testi ise yalnızca bir örneği kapsar.
 - "Hata yok" bu denemede hata bulunmadığı anlamına gelir, garanti değildir.
 - Hafıza kartı testi sürerken kartı çıkarma.

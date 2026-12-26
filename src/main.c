@@ -1,5 +1,5 @@
 /* PSP Health Check: battery, CPU, memory, memory card, UMD, Wi-Fi, microphone, controls, screen and sound.
- * A user mode program. In its own folder it writes health.txt, language.txt and, during the card tests only, health-test.tmp and health-fill-*.tmp. */
+ * A user mode program. In its own folder it writes health.txt, battery.csv, language.txt, screen-NN.bmp (L + R + SELECT) and, during the card tests only, health-test.tmp and health-fill-*.tmp. */
 #include <pspkernel.h>
 #include <pspdisplay.h>
 #include <pspiofilemgr.h>
@@ -89,6 +89,36 @@ unsigned pressed(void)
     return down;
 }
 
+/* L + R + SELECT: the picture on the screen goes to screen-NN.bmp in the program's folder */
+static void save_picture(void)
+{
+    static unsigned char line[SCREEN_W * 3];
+    static const unsigned char head[54] = {'B', 'M', 0x36, 0xfa, 5, 0, 0, 0, 0, 0, 54, 0, 0, 0, 40, 0, 0, 0, SCREEN_W & 255, SCREEN_W >> 8, 0, 0, SCREEN_H & 255, SCREEN_H >> 8, 0, 0, 1, 0, 24};
+    static int held;
+    int now = (pad.Buttons & (PSP_CTRL_LTRIGGER | PSP_CTRL_RTRIGGER | PSP_CTRL_SELECT)) == (PSP_CTRL_LTRIGGER | PSP_CTRL_RTRIGGER | PSP_CTRL_SELECT), was = held;
+    held = now;
+    if (!now || was)
+        return;
+    char path[240];
+    SceUID f = -1;
+    for (int i = 1; i < 100 && f < 0; i++) {
+        snprintf(path, sizeof path, "%sscreen-%02d.bmp", folder, i);
+        f = sceIoOpen(path, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_EXCL, 0777);
+    }
+    if (f < 0)
+        return;
+    const unsigned *p = gfx_vram(gfx_back() ^ 1);
+    sceIoWrite(f, head, sizeof head);
+    for (int y = SCREEN_H - 1; y >= 0; y--) {
+        for (int x = 0; x < SCREEN_W; x++) {
+            unsigned c = p[y * STRIDE + x];
+            line[x * 3] = c >> 16, line[x * 3 + 1] = c >> 8, line[x * 3 + 2] = c;
+        }
+        sceIoWrite(f, line, sizeof line);
+    }
+    sceIoClose(f);
+}
+
 /* ---- parts of every page ---- */
 unsigned state_color(State s)
 {
@@ -134,13 +164,16 @@ int hint(int x, int button, const char *what)
     return gfx_text(F_BODY, x, 247, C_DIM, "%s", what) + 18;
 }
 
-void show(void)
+void show(void) { show_around(0, 0); }
+
+void show_around(int top, int bottom)
 {
     static int said;
-    int e = gfx_show();
+    int e = gfx_show_around(top, bottom);
     if (e < 0 && said++ < 5)
         note("display error %08x", e);
     battery_sample();
+    save_picture();
     scePowerTick(PSP_POWER_TICK_ALL); /* stays awake, the display stays bright */
 }
 

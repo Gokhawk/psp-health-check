@@ -192,12 +192,18 @@ int gfx_button(Button b, int x, int y)
     return x + 16;
 }
 
-int gfx_show(void)
+int gfx_back(void) { return back; }
+
+/* the rows from top to bottom - 1 stay as the graphics chip drew them */
+int gfx_show_around(int top, int bottom)
 {
-    memcpy(gfx_vram(back), canvas, sizeof canvas); /* the target is uncached */
+    memcpy(gfx_vram(back), canvas, top * STRIDE * 4); /* the target is uncached */
+    memcpy(gfx_vram(back) + bottom * STRIDE, canvas + bottom * STRIDE, (SCREEN_H - bottom) * STRIDE * 4);
     /* NEXTFRAME: a real PSP refuses IMMEDIATE while another pixel format is latched, and the screen stays black */
     int e = sceDisplaySetFrameBuf((void *)((unsigned)gfx_vram(back) & 0x0fffffff), STRIDE, PSP_DISPLAY_PIXEL_FORMAT_8888, PSP_DISPLAY_SETBUF_NEXTFRAME);
     sceDisplayWaitVblankStart();
     back ^= 1;
     return e;
 }
+
+int gfx_show(void) { return gfx_show_around(0, 0); }

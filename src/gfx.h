@@ -38,5 +38,7 @@ void gfx_center(Font f, int x, int y, unsigned color, const char *fmt, ...) __at
 void gfx_right(Font f, int x, int y, unsigned color, const char *fmt, ...) __attribute__((format(printf, 5, 6)));
 int gfx_button(Button b, int x, int y);                     /* 16 x 16 picture of a button; returns the end */
 int gfx_show(void);                                         /* waits for the next picture; <0: the display refused it */
+int gfx_show_around(int top, int bottom);                   /* the same, but leaves these rows to the graphics chip */
+int gfx_back(void);                                         /* the block (gfx_vram) of the next picture */
 
 #endif
