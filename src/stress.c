@@ -142,7 +142,9 @@ void page_stress(void)
     battery_note("after load");
     unsigned bad = r.bad[0] + r.bad[1] + r.bad[2];
     r.phase = 3;
-    if (bad) {
+    if (fault_stays(TEST_STRESS, 1, bad ? FAULTY : going && ram ? GOOD : UNFINISHED))
+        ;
+    else if (bad) {
         finish(TEST_STRESS, FAULTY, T("errors: %u", "%u hata"), bad);
         advise(TEST_STRESS, T("Switch the PSP off, let it cool down and run the test again.", "PSP'yi kapat, soğumasını bekle ve testi tekrarla."), T("If errors come back, the hardware is probably faulty.", "Hata yine çıkarsa donanım büyük olasılıkla arızalı."));
     } else if (!going || !ram)

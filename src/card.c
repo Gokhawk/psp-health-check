@@ -146,7 +146,10 @@ void page_card(void)
     note("card: %u MB, write %u ms, read %u and %u ms, slowest 256 KB %u us, %u wrong words, error %08x in step %d, removed %08x%s", TOTAL >> 20, r.ms[0], r.ms[1],
          r.ms[2], r.slowest, wrong, r.error, r.phase, gone, going ? "" : "; STOPPED");
     note("card, random reads: %d of 4 KB %u us on average, slowest %u us; %d of 64 KB %u us on average", SMALLS, r.small_us / SMALLS, r.small_worst, MIDDLES, r.middle_us / MIDDLES);
-    if (wrong)
+    State s = wrong || (r.error && r.phase) ? FAULTY : r.error || !going ? UNFINISHED : GOOD;
+    if (fault_stays(TEST_CARD, 1, s))
+        ;
+    else if (wrong)
         finish(TEST_CARD, FAULTY, T("wrong words read: %u", "%u hatalı veri okundu"), wrong);
     else if (r.error)
         finish(TEST_CARD, r.phase ? FAULTY : UNFINISHED, r.phase ? T("read error %08x", "okuma hatası %08x") : T("could not write (card full or locked?) %08x", "yazılamadı (kart dolu ya da kilitli mi?) %08x"), r.error);

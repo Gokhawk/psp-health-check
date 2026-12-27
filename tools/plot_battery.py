@@ -2,14 +2,16 @@
 # PSP Health Check battery.csv to PNG plot converter
 
 import csv
+import math
 import sys
 from pathlib import Path
 import matplotlib.pyplot as plt
 
 MIN_SECONDS = 600 # the PSP reports whole mAh: shorter measurements say little
+MAX_GAP = 60 # a line comes every 10 seconds: after a longer gap the load in between is unknown
 
 def read_battery_runs(csv_path):
-    with open(csv_path, encoding="utf-8", errors="replace", newline="") as f:
+    with open(csv_path, encoding="utf-8-sig", errors="replace", newline="") as f:
         lines = [line for line in f if line.strip() and not line.lstrip().startswith("#")]
     if len(lines) < 2:
         sys.exit("CSV file doesn't have any data.")
@@ -30,7 +32,9 @@ def read_battery_runs(csv_path):
                 "fps": float(row["pictures_per_second"]),
 
             }
-        except(KeyError, TypeError, ValueError, AttributeError):
+        except(KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            continue
+        if not (math.isfinite(entry["seconds"]) and math.isfinite(entry["fps"])):
             continue
         runs.setdefault(run_id, []).append(entry)
     return runs
@@ -49,6 +53,11 @@ def calculate_battery_life(rows, mode):
                 full_values.append(r["full"])
             if r["remaining"] <= 0:
                 continue # skip if the remaining capacity cannot be read.
+            if last and not 0 <= r["seconds"] - last["seconds"] <= MAX_GAP:
+                if last["seconds"] > first["seconds"]:
+                    total_seconds += last["seconds"] - first["seconds"]
+                    total_mah += first["remaining"] - last["remaining"]
+                first = None
             if first is None:
                 first = r
             last = r
@@ -90,8 +99,10 @@ def shade(ax, rows, cond, color, label):
         ax.axvspan(start, previous, color=color, alpha=0.1, label=None if labeled else label)
 
 def format_hours_minutes(hours):
+    if hours <= 0:
+        return "unknown"
     minutes = round(hours * 60)
-    return f"{minutes // 60} h {minutes % 60:02d} min"
+    return f"~{minutes // 60} h {minutes % 60:02d} min"
 
 def plot_run(run_id, rows, out_path, show=False):
     duration_minutes = (rows[-1]["seconds"] - rows[0]["seconds"]) / 60.0
@@ -103,10 +114,8 @@ def plot_run(run_id, rows, out_path, show=False):
         if not est:
             continue
         seconds, dmah, rate, full_mah, hours = est
-        print(
-            f"  {name}: {seconds / 60:.1f} min, -{dmah} mAh, "
-            f"~{rate:.1f} mAh/hr, full battery ({full_mah} mAh): ~{format_hours_minutes(hours)}"
-        )
+        full = f"full battery ({full_mah} mAh): {format_hours_minutes(hours)}" if hours > 0 else "full capacity unknown"
+        print(f"  {name}: {seconds / 60:.1f} min, -{dmah} mAh, ~{rate:.1f} mAh/hr, {full}")
     # Filter negative battery values, X axis seconds/60 (min)
     voltage_points = [(r["seconds"] / 60.0, r["mV"] / 1000.0) for r in rows if r["mV"] > 0]
     percentage_points = [(r["seconds"] / 60.0, r["percent"]) for r in rows if 0 <= r["percent"] <= 100]
@@ -163,9 +172,9 @@ def plot_run(run_id, rows, out_path, show=False):
 
     title = f"PSP Battery - Run {run_id} ({duration_minutes:.1f} min)"
     if game_estimate:
-        title += f" | Game load: ~{game_estimate[2]:.0f} mAh/hr (~{format_hours_minutes(game_estimate[4])})"
+        title += f" | Game load: ~{game_estimate[2]:.0f} mAh/hr ({format_hours_minutes(game_estimate[4])})"
     elif light_estimate:
-        title += f" | Battery page: ~{light_estimate[2]:.0f} mAh/hr (~{format_hours_minutes(light_estimate[4])})"
+        title += f" | Battery page: ~{light_estimate[2]:.0f} mAh/hr ({format_hours_minutes(light_estimate[4])})"
     ax1.set_title(title, fontsize=10)
     fig.tight_layout()
 

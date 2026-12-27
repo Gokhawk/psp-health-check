@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "gfx.h"
 
-#define VERSION "1.1.2"
+#define VERSION "1.1.3"
 
 extern int turkish;
 #define T(en, tr) (turkish ? (tr) : (en))
@@ -24,6 +24,7 @@ extern char folder[200];      /* the program's own folder, with a slash at the e
 extern SceCtrlData pad;
 
 void note(const char *fmt, ...) __attribute__((format(printf, 1, 2)));   /* a line in health.txt, always in English */
+int fault_stays(int test, int part, State s);
 void finish(int test, State s, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 void advise(int test, const char *first, const char *second);
 unsigned pressed(void);       /* buttons that went down since the last call; also fills pad */

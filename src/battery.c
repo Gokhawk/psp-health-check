@@ -333,7 +333,7 @@ void page_battery(void)
         show();
     }
     Battery b = battery_read();
-    int h = b.full * 100 / model->mah, minutes, whole, lost = drain(&minutes, &whole);
+    int h = b.full > 0 ? b.full * 100 / model->mah : 0, minutes, whole, lost = drain(&minutes, &whole);
     battery_note("page closed");
     if (lost)
         note("drain: %d %% in %d min, a full charge about %d min", lost, minutes, whole);

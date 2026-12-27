@@ -59,6 +59,21 @@ void finish(int test, State s, const char *fmt, ...)
     note("RESULT %s: %s", log_name[test], log_state[s]);
 }
 
+/* Two tests write to one result: a fault that one of them found is not wiped out by the other, nor by a test that was stopped.
+ * part: 1 or 2; true: the caller must leave the result as it is */
+int fault_stays(int test, int part, State s)
+{
+    static unsigned char faults[TESTS];
+    if (s == FAULTY)
+        faults[test] |= part;
+    else if (s != UNFINISHED)
+        faults[test] &= ~part;
+    if (s == FAULTY || !faults[test])
+        return 0;
+    note("%s: %s, but an earlier fault stays", log_name[test], log_state[s]);
+    return 1;
+}
+
 void advise(int test, const char *first, const char *second)
 {
     result[test].advice[0] = first;

@@ -235,7 +235,9 @@ void page_fill(void)
     scePowerUnlock(0);
     note("fill: at %u of %u MB of %s, %u bad blocks, first at %u MB, error %08x%s%s", r.at / 4, mb, r.reading ? "reading" : "writing", r.bad, r.first_bad / 4, r.error,
          going ? "" : "; STOPPED", r.low ? " (battery low)" : "");
-    if (r.bad)
+    if (fault_stays(TEST_CARD, 2, r.bad || r.error ? FAULTY : going ? GOOD : UNFINISHED))
+        ;
+    else if (r.bad)
         finish(TEST_CARD, FAULTY, "%s", T("data was lost: fake or faulty card", "veri kayboldu: sahte ya da bozuk kart"));
     else if (r.error)
         finish(TEST_CARD, FAULTY, T("card error %08x at %u MB", "kart hatası %08x (%u MB)"), r.error, r.at / 4);

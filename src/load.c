@@ -245,6 +245,8 @@ void page_load(void)
     note("game load: %u s, %d pictures a second, %d of %d checked pictures wrong%s", (now_ms() - start) / 1000, fps, bad, pictures, stop == 1 ? "; STOPPED: hot" : stop == 2 ? "; STOPPED: battery low" : "");
     if (lost)
         note("game load drain: %d %% in %d min, a full charge about %d min", lost, minutes, whole), load_minutes = whole;
+    if (pictures > 1)
+        fault_stays(TEST_STRESS, 2, bad ? FAULTY : GOOD);
     if (bad) {
         finish(TEST_STRESS, FAULTY, T("graphics chip: %d of %d pictures differ", "grafik işlemcisi: %d / %d kare farklı"), bad, pictures);
         advise(TEST_STRESS, T("Switch the PSP off, let it cool down and run the test again.", "PSP'yi kapat, soğumasını bekle ve testi tekrarla."), T("If errors come back, the hardware is probably faulty.", "Hata tekrarlarsa donanım büyük olasılıkla arızalıdır."));
