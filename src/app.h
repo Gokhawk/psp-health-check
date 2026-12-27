@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "gfx.h"
 
-#define VERSION "1.1.3"
+#define VERSION "1.2"
 
 extern int turkish;
 #define T(en, tr) (turkish ? (tr) : (en))
@@ -62,4 +62,6 @@ void page_controls(void);
 void page_screen(void);
 void page_sound(void);
 void page_report(void);
+int has_info(int test);
+void page_info(int test);     /* background: why, and how to treat the part */
 #endif

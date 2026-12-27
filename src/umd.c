@@ -88,6 +88,8 @@ void page_umd(void)
             return;
         if (p & PSP_CTRL_CROSS && disc)
             break;
+        if (p & PSP_CTRL_SQUARE)
+            page_info(TEST_UMD);
         header(T("UMD drive", "UMD sürücüsü"));
         gfx_panel(12, 46, 456, 150, 8, C_PANEL, C_LINE);
         gfx_text(F_BOLD, 28, 60, C_TEXT, "%s", T("Disc reading test", "Disk okuma testi"));
@@ -96,9 +98,9 @@ void page_umd(void)
         gfx_text(F_BODY, 28, 126, C_DIM, "%s", T("Use a clean game disc without scratches. It takes about a minute.", "Temiz ve çiziksiz bir oyun diski kullan. Yaklaşık 1 dakika sürer."));
         gfx_text(F_BOLD, 28, 160, disc ? C_GREEN : model->umd ? C_AMBER : C_DIM, "%s", !model->umd ? T("This model has no UMD drive.", "Bu modelde UMD sürücüsü yok.") : disc ? T("Disc found", "Disk bulundu") : T("Put in a disc and close the lid.", "Bir disk tak ve kapağı kapat."));
         if (disc)
-            hint(hint(12, B_CROSS, T("Start", "Başlat")), B_CIRCLE, T("Back", "Geri"));
+            hint(hint(hint(12, B_CROSS, T("Start", "Başlat")), B_CIRCLE, T("Back", "Geri")), B_SQUARE, T("Good to know", "Bilgi"));
         else
-            hint(12, B_CIRCLE, T("Back", "Geri"));
+            hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_SQUARE, T("Good to know", "Bilgi"));
         show();
     }
     if (quit)

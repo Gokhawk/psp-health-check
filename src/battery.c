@@ -270,6 +270,8 @@ void page_battery(void)
             break;
         if (p & PSP_CTRL_TRIANGLE)
             page_load();
+        if (p & PSP_CTRL_SQUARE)
+            page_info(TEST_BATTERY);
         if (now_ms() - last > 60000) {
             last = now_ms();
             battery_note("watch");
@@ -329,7 +331,7 @@ void page_battery(void)
             gfx_text(F_SMALL, 240, 220, C_GREEN, T("In games: about %d h %02d min", "Oyunda: yaklaşık %d sa %02d dk"), load_minutes / 60, load_minutes % 60);
         else
             gfx_text(F_SMALL, 240, 220, C_DIM, "%s", T("Capacity is what the battery itself reports.", "Kapasite, pilin kendi bildirdiği değerdir."));
-        hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_TRIANGLE, T("Game load (3D, CPU, sound)", "Oyun yükü (3D, işlemci, ses)"));
+        hint(hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_TRIANGLE, T("Game load (3D, CPU, sound)", "Oyun yükü (3D, işlemci, ses)")), B_SQUARE, T("Good to know", "Bilgi"));
         show();
     }
     Battery b = battery_read();

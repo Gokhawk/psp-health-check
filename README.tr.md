@@ -27,6 +27,8 @@ PSP-3000'den gerçek ekranlar (L + R + SELECT ile alındı), aynı denemenin met
 | **Ekran** | Ölü piksel, çizgi ve leke aramak için 6 düz renk ve bir renk geçişi |
 | **Ses** | Solda, sağda ya da ikisinde düz bir ses; kulaklık girişinin fişi algılayıp algılamadığı |
 
+**Bilgi** (□; menüde seçili bölüm için ve çoğu test sayfasında): işlemci ve bellek dışındaki her bölüm için kısa açıklama. Örneğin pil yüzdesi neden yanılır, sahte kart nasıl davranır, PSP yeni Wi-Fi ağlarına neden bağlanamaz. Durum raporundan da açılır.
+
 **Durum raporu** (△) her sonucu aynı modelin sağlam değeriyle yan yana gösterir ve sorun varsa ne yapılacağını söyler. Model otomatik okunur, okunamazsa program sorar. Referansların kaynakları: [docs/REFERENCES.md](docs/REFERENCES.md).
 
 ## Gizlilik

@@ -83,6 +83,17 @@ static int advices(void)
     return n;
 }
 
+/* the next test after this one with advice and a background page, -1: none */
+static int info_test(int last)
+{
+    for (int k = 1; k <= TESTS; k++) {
+        int i = (last + k) % TESTS;
+        if (result[i].advice[0][0] && has_info(i))
+            return i;
+    }
+    return -1;
+}
+
 static void advice(int from)
 {
     int n = 0;
@@ -100,7 +111,7 @@ static void advice(int from)
 void page_report(void)
 {
     enum { RESULT_PAGES = (TESTS + ROWS - 2) / (ROWS - 1) };
-    int k = 0, pages = RESULT_PAGES + (advices() > ROWS ? 2 : 1);
+    int k = 0, last = TESTS - 1, pages = RESULT_PAGES + (advices() > ROWS ? 2 : 1);
     while (!quit) {
         unsigned p = pressed();
         if (p & PSP_CTRL_CIRCLE)
@@ -109,14 +120,22 @@ void page_report(void)
             k = (k + 1) % pages;
         if (p & PSP_CTRL_LEFT)
             k = (k + pages - 1) % pages;
+        int more = k >= RESULT_PAGES ? info_test(last) : -1;
+        if (more >= 0 && (p & PSP_CTRL_SQUARE))
+            page_info(more), more = info_test(last = more);
         header(k >= RESULT_PAGES ? T("What to do", "Ne yapmalı") : T("Status report", "Durum raporu"));
         gfx_text(F_BODY, 200, 8, C_DIM, T("page %d of %d", "sayfa %d / %d"), k + 1, pages);
         if (k >= RESULT_PAGES)
             advice((k - RESULT_PAGES) * ROWS);
         else
             results(k * (ROWS - 1));
-        hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_CROSS, k + 1 == RESULT_PAGES ? T("What to do", "Ne yapmalı") : k + 1 < pages ? T("Next page", "Sonraki sayfa") : T("First page", "İlk sayfa"));
-        gfx_right(F_SMALL, 468, 249, C_DIM, "%s", T("Stays on this PSP", "Bu PSP'de kalır"));
+        int x = hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_CROSS, k + 1 == RESULT_PAGES ? T("What to do", "Ne yapmalı") : k + 1 < pages ? T("Next page", "Sonraki sayfa") : T("First page", "İlk sayfa"));
+        if (more >= 0) {
+            char s[80];
+            snprintf(s, sizeof s, T("%s: good to know", "%s: bilgi"), test_name(more));
+            hint(x, B_SQUARE, s);
+        } else
+            gfx_right(F_SMALL, 468, 249, C_DIM, "%s", T("Stays on this PSP", "Bu PSP'de kalır"));
         show();
     }
 }

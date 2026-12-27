@@ -450,6 +450,9 @@ int main(int argc, char **argv)
             run[sel]();
         if (p & PSP_CTRL_TRIANGLE)
             page_report();
+        int known = has_info(sel) && result[sel].state != ABSENT;
+        if (known && (p & PSP_CTRL_SQUARE))
+            page_info(sel);
         header("PSP Health Check");
         for (int i = 0; i < TESTS; i++) {
             int x = 12 + i % 3 * 155, y = 38 + i / 3 * 68, on = i == sel;
@@ -465,7 +468,9 @@ int main(int argc, char **argv)
                 gfx_right(F_SMALL, x + 136, y + 8, C_DIM, "%s", test_about(i));
             gfx_text(F_BOLD, x + 11, y + 40, s == ABSENT ? C_DIM : C_TEXT, "%s", test_name(i));
         }
-        hint(hint(12, B_CROSS, T("Start", "Başlat")), B_TRIANGLE, T("Status report", "Durum raporu"));
+        int end = hint(hint(12, B_CROSS, T("Start", "Başlat")), B_TRIANGLE, T("Status report", "Durum raporu"));
+        if (known)
+            hint(end, B_SQUARE, T("Good to know", "Bilgi"));
         gfx_right(F_BODY, 468, 247, C_DIM, T("%s   HOME: quit", "%s   HOME: çıkış"), model->name);
         show();
     }

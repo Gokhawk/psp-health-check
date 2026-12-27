@@ -113,6 +113,8 @@ void page_screen(void)
         if (p & PSP_CTRL_CROSS && ++k > 6)
             break;
         if (k < 0) {
+            if (p & PSP_CTRL_SQUARE)
+                page_info(TEST_SCREEN);
             header(T("Screen", "Ekran"));
             gfx_panel(12, 46, 456, 130, 8, C_PANEL, C_LINE);
             gfx_text(F_BOLD, 28, 60, C_TEXT, "%s", T("Look for dots, lines and stains", "Nokta, çizgi ve leke ara"));
@@ -121,7 +123,7 @@ void page_screen(void)
             gfx_text(F_BODY, 28, 136, C_DIM, "%s", T("Full brightness and a dark room help.", "Parlaklığı aç, mümkünse karanlıkta bak."));
             if (model->scan_lines)
                 gfx_text(F_BODY, 28, 154, C_DIM, "%s", T("Faint horizontal lines all over are normal on this model.", "Bütün ekrandaki silik yatay çizgiler bu modelde normaldir."));
-            hint(hint(12, B_CROSS, T("Next colour", "Sonraki renk")), B_CIRCLE, T("Back", "Geri"));
+            hint(hint(hint(12, B_CROSS, T("Next colour", "Sonraki renk")), B_CIRCLE, T("Back", "Geri")), B_SQUARE, T("Good to know", "Bilgi"));
         } else if (k < 6)
             gfx_fill(plain[k]);
         else
@@ -143,7 +145,7 @@ void page_screen(void)
     if (clean >= 0)
         finish(TEST_SCREEN, clean ? GOOD : FAULTY, "%s", clean ? T("looks clean", "temiz görünüyor") : T("dots, lines or stains seen", "nokta, çizgi ya da leke görüldü"));
     if (clean == 0)
-        advise(TEST_SCREEN, T("Single dots are harmless and stay as they are.", "Tek tük noktalar zararsızdır, kendiliğinden geçmez."), T("Growing lines or stains mean the screen needs replacing.", "Büyüyen çizgi ya da lekede ekranın değişmesi gerekir."));
+        advise(TEST_SCREEN, T("A few single dots are harmless.", "Tek tük noktalar zararsızdır."), T("Growing lines or stains mean the screen needs replacing.", "Büyüyen çizgi ya da lekede ekranın değişmesi gerekir."));
 }
 
 /* ---- sound ---- */
@@ -177,7 +179,7 @@ static void page(int side, int playing)
     int in = plugged_in();
     jack |= in ? 2 : 1;
     gfx_text(F_BODY, 24, 226, jack == 3 ? C_GREEN : C_DIM, "%s", jack == 3 ? T("Headphone socket: notices the plug", "Kulaklık girişi: fişi algılıyor") : in ? T("Headphones plugged in. Pull them out to test the speakers.", "Kulaklık takılı. Hoparlör için çıkar.") : T("Plug in headphones to test the socket.", "Girişi denemek için kulaklık tak."));
-    hint(12, B_CIRCLE, T("Back", "Geri"));
+    hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_SQUARE, T("Good to know", "Bilgi"));
 }
 
 void page_sound(void)
@@ -191,6 +193,8 @@ void page_sound(void)
         unsigned p = pressed();
         if (p & PSP_CTRL_CIRCLE)
             break;
+        if (p & PSP_CTRL_SQUARE)
+            page_info(TEST_SOUND);
         int side = p & PSP_CTRL_LEFT ? 0 : p & PSP_CTRL_CROSS ? 1 : p & PSP_CTRL_RIGHT ? 2 : -1;
         page(side, side >= 0);
         show();

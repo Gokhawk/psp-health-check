@@ -97,6 +97,8 @@ void page_wifi(void)
         if (p & PSP_CTRL_CIRCLE)
             return;
         start = p & PSP_CTRL_CROSS && now;
+        if (p & PSP_CTRL_SQUARE)
+            page_info(TEST_WIFI);
         header("Wi-Fi");
         gfx_panel(12, 46, 456, 150, 8, C_PANEL, C_LINE);
         gfx_text(F_BOLD, 28, 60, C_TEXT, "%s", T("Radio test", "Kablosuz bağlantı testi"));
@@ -105,9 +107,9 @@ void page_wifi(void)
         gfx_text(F_BODY, 28, 126, C_DIM, "%s", T("The PSP only sees 2.4 GHz networks. Stay near the router.", "PSP yalnızca 2,4 GHz ağları görür. Modeme yakın dur."));
         gfx_text(F_BOLD, 28, 160, now ? C_GREEN : model->wifi ? C_AMBER : C_DIM, "%s", !model->wifi ? T("This model has no Wi-Fi.", "Bu modelde Wi-Fi yok.") : now ? T("WLAN switch: on", "WLAN anahtarı: açık") : T("WLAN switch: off. Turn it on.", "WLAN anahtarı: kapalı. Anahtarı aç."));
         if (now)
-            hint(hint(12, B_CROSS, T("Start", "Başlat")), B_CIRCLE, T("Back", "Geri"));
+            hint(hint(hint(12, B_CROSS, T("Start", "Başlat")), B_CIRCLE, T("Back", "Geri")), B_SQUARE, T("Good to know", "Bilgi"));
         else
-            hint(12, B_CIRCLE, T("Back", "Geri"));
+            hint(hint(12, B_CIRCLE, T("Back", "Geri")), B_SQUARE, T("Good to know", "Bilgi"));
         show();
     }
     if (quit)

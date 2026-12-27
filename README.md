@@ -12,6 +12,7 @@ English and Turkish, chosen on the first screen. [Türkçe açıklama](README.tr
 | ![UMD drive](docs/umd.png) | ![Microphone](docs/mic.png) |
 | ![CPU and memory](docs/stress.png) | ![Buttons and stick](docs/controls.png) |
 | ![Game load](docs/load.png) | ![First page](docs/start.png) |
+| ![Good to know: battery](docs/info-battery.png) | ![Good to know: Wi-Fi](docs/info-wifi.png) |
 
 *Screenshots from an emulator; battery values and errors in them are examples.*
 
@@ -37,6 +38,8 @@ English and Turkish, chosen on the first screen. [Türkçe açıklama](README.tr
 | **Buttons and stick** | Every button, drift of the stick at rest, and how far it reaches |
 | **Screen** | Six plain colours and a gradient, to look for dead pixels, lines and stains |
 | **Sound** | An even tone on the left, the right or both sides; whether the headphone socket notices a plug |
+
+**Good to know** (square button, in the menu for the selected part and on most test pages): short background on every part except CPU and memory, for example why the battery percentage can be wrong, how counterfeit cards behave or why a PSP does not join a modern Wi-Fi network. The status report leads there too.
 
 The **status report** (triangle button) puts every result next to the value of a healthy PSP of the same model and says what to do about a problem.
 The program reads the model by itself; without custom firmware it asks for it. The reference values and where they come from: [docs/REFERENCES.md](docs/REFERENCES.md).

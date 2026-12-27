@@ -66,6 +66,8 @@ void page_mic(void)
         unsigned p = pressed();
         if (p & PSP_CTRL_CIRCLE)
             break;
+        if (p & PSP_CTRL_SQUARE)
+            page_info(TEST_MIC);
         if (p & PSP_CTRL_CROSS) {
             draw(T("Speak now...", "Şimdi konuş..."), C_AMBER, 0, 0);
             show(); /* nothing is drawn while blocks come and go: that would leave gaps */
@@ -84,7 +86,7 @@ void page_mic(void)
         int quiet = tries && peak < 200, loud = peak > 32000;
         draw(!tries ? T("Press the cross button and speak.", "Çarpı tuşuna bas ve konuş.") : quiet ? T("Almost nothing was recorded. Try louder.", "Neredeyse ses yok. Daha yüksek sesle dene.") : loud ? T("Too loud, the recording is clipped. Try from further away.", "Çok yüksek, kayıt kırpıldı. Biraz uzaktan dene.") : T("Recorded. You can repeat it or go on.", "Kaydedildi. Tekrarlayabilir ya da bitirebilirsin."),
              quiet || loud ? C_AMBER : C_TEXT, tries, peak);
-        hint(hint(12, B_CROSS, T("Record", "Kaydet")), B_CIRCLE, tries ? T("Done", "Bitir") : T("Back", "Geri"));
+        hint(hint(hint(12, B_CROSS, T("Record", "Kaydet")), B_CIRCLE, tries ? T("Done", "Bitir") : T("Back", "Geri")), B_SQUARE, T("Good to know", "Bilgi"));
         show();
     }
     if (ch >= 0) {
