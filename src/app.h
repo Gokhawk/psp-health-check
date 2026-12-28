@@ -4,13 +4,13 @@
 #include <stdio.h>
 #include "gfx.h"
 
-#define VERSION "1.2"
+#define VERSION "1.2.1"
 
 extern int turkish;
 #define T(en, tr) (turkish ? (tr) : (en))
 
 enum { TEST_BATTERY, TEST_STRESS, TEST_CARD, TEST_UMD, TEST_WIFI, TEST_MIC, TEST_CONTROLS, TEST_SCREEN, TEST_SOUND, TESTS };
-typedef enum { NOT_RUN, GOOD, WORN, FAULTY, UNFINISHED, ABSENT } State;
+typedef enum { NOT_RUN, GOOD, WORN, FAULTY, UNFINISHED, ABSENT, CHECK } State; /* CHECK: usable, but something to look after */
 typedef struct { State state; char detail[96]; const char *advice[2]; } Result; /* advice: two lines, "" for none */
 extern Result result[TESTS];
 
@@ -40,6 +40,7 @@ int ask(const char *title, const char *question, const char *more);  /* 1: no pr
 typedef struct { int present, charging, plugged, percent, minutes, mv, celsius, remain, full; } Battery;
 Battery battery_read(void);
 void battery_note(const char *why);
+int battery_empty_in_game(void);
 int battery_empty(int limit_mv); /* on the battery and not above this voltage */
 void battery_csv(const char *load, int fps);
 void battery_sample(void);    /* called for every picture: keeps the history while any page is open */

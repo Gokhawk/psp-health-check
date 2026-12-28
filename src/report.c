@@ -28,7 +28,7 @@ static int count(State s)
 
 static State verdict(char *s, int n)
 {
-    int bad = count(FAULTY), worn = count(WORN), good = count(GOOD), left = TESTS - bad - worn - good - count(ABSENT);
+    int bad = count(FAULTY), worn = count(WORN), good = count(GOOD), check = count(CHECK), left = TESTS - bad - worn - good - check - count(ABSENT);
     if (bad) {
         snprintf(s, n, T("Problems found: %d", "Sorun bulunan bölüm: %d"), bad);
         return FAULTY;
@@ -36,6 +36,10 @@ static State verdict(char *s, int n)
     if (worn) {
         snprintf(s, n, "%s", T("Works, with signs of wear", "Çalışıyor, yıpranma belirtileri var"));
         return WORN;
+    }
+    if (check) {
+        snprintf(s, n, "%s", T("Works, with something to check", "Çalışıyor, kontrol edilecek bir şey var"));
+        return CHECK;
     }
     if (!good) {
         snprintf(s, n, "%s", T("No test finished yet", "Henüz tamamlanan test yok"));

@@ -46,7 +46,7 @@ void note(const char *fmt, ...)
 }
 
 static const char *log_name[TESTS] = {"battery", "cpu and memory", "memory card", "umd drive", "wi-fi", "microphone", "controls", "screen", "sound"};
-static const char *log_state[] = {"not run", "GOOD", "WORN", "PROBLEM", "unfinished", "not in this model"};
+static const char *log_state[] = {"not run", "GOOD", "WORN", "PROBLEM", "unfinished", "not in this model", "CHECK"};
 
 void finish(int test, State s, const char *fmt, ...)
 {
@@ -138,7 +138,7 @@ static void save_picture(void)
 /* ---- parts of every page ---- */
 unsigned state_color(State s)
 {
-    static const unsigned c[] = {C_DIM, C_GREEN, C_AMBER, C_RED, C_AMBER, C_DIM};
+    static const unsigned c[] = {C_DIM, C_GREEN, C_AMBER, C_RED, C_AMBER, C_DIM, C_AMBER};
     return c[s];
 }
 
@@ -149,6 +149,7 @@ const char *state_name(State s)
     case WORN: return T("Worn", "Yıpranmış");
     case FAULTY: return T("Problem", "Sorunlu");
     case UNFINISHED: return T("Unfinished", "Yarım kaldı");
+    case CHECK: return T("Check", "Kontrol et");
     case ABSENT: return T("Not built in", "Bu modelde yok");
     default: return T("Not run", "Bakılmadı");
     }

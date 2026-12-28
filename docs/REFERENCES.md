@@ -16,7 +16,7 @@ Sources of the "good to know" pages:
 
 | Statement | Source |
 |---|---|
-| The gauge drifts with partial charges; run down to "low battery" and charge fully, about every 3 months | [Battery University BU-603](https://batteryuniversity.com/article/bu-603-how-to-calibrate-a-smart-battery) |
+| The gauge drifts with partial charges; run down to "low battery" and charge fully, about every 3 months | [Battery University BU-603](https://batteryuniversity.com/article/bu-603-how-to-calibrate-a-smart-battery). That running empty and a full charge with the PSP off can set the gauge right was seen on one PSP-3000 |
 | The charge level shown may not be exact; the power light flashes green when the battery is low, the orange light goes out when it is full; charge at 10 to 30 °C | Sony, [PSP-E1000 manual](https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/psp-docs/ENEU_PSP%20E-1000_Web.pdf), pages 12 to 14 |
 | A device should be off while it charges, its own use confuses the charger | [Battery University BU-409](https://batteryuniversity.com/article/bu-409-charging-lithium-ion). That a PSP can also end the charge early was seen on one PSP-3000 |
 | Heat and a full charge wear a battery; store it at about 40 % (after a year at 25 °C: 96 % of the capacity left, stored full 80 %) | [Battery University BU-702](https://batteryuniversity.com/article/bu-702-how-to-store-batteries), [BU-808](https://batteryuniversity.com/article/bu-808-how-to-prolong-lithium-based-batteries) |

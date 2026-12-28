@@ -166,7 +166,7 @@ static int sound_thread(SceSize n, void *p)
 
 void page_load(void)
 {
-    enum { CHECK = 10000, EMPTY_MV = 3500 };
+    enum { CHECK = 10000 };
     unsigned start = now_ms(), last = start, checked = start, second = start, first_sum = 0;
     int fps = 0, count = 0, pictures = 0, bad = 0, minutes = 0, whole = 0, lost = 0, stop = 0, objects = OBJECTS, steps = 0;
     unsigned cpu_us = 0, ge_most = 0;
@@ -232,7 +232,7 @@ void page_load(void)
             battery_note("game load");
             note("game load: %d pictures a second, graphics %u us (most %u), processor %u us + extra work, %d of %d checked pictures wrong", fps, ge_us, ge_most, cpu_us, bad, pictures);
         }
-        stop = b.celsius >= HOT ? 1 : b.present && !b.plugged && b.percent >= 0 && b.percent < LOW ? 2 : battery_empty(EMPTY_MV) ? 2 : 0;
+        stop = b.celsius >= HOT ? 1 : b.present && !b.plugged && b.percent >= 0 && b.percent < LOW ? 2 : battery_empty_in_game() ? 2 : 0;
     }
     playing = 0;
     sceGuSync(0, 0);

@@ -3,6 +3,7 @@
 #include <psppower.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "app.h"
 
 /* drain since the charger was pulled */
@@ -91,6 +92,66 @@ static void early_sample(const Battery *b, unsigned t)
     }
 }
 
+/* The other end: nearly empty by its voltage, but the gauge still promises a fifth or more. With a right gauge 3.50 V means 5 to 8 %;
+ * a PSP-3000 that said 28 % and 53 minutes at 3.49 V was off 14 minutes later. Stays until the program ends: charging does not mend it. */
+enum { EMPTY_MV = 3500, EMPTY_PERCENT = 20 };
+static int late;
+
+static void late_found(const Battery *b)
+{
+    if (late || !b->present || b->plugged || b->percent < EMPTY_PERCENT)
+        return;
+    late = 1;
+    note("battery: %d mV at %d %%: nearly empty, the gauge reads too high", b->mv, b->percent);
+}
+
+static void late_sample(const Battery *b, unsigned t)
+{
+    static unsigned low_from;
+    if (!b->present || b->plugged || b->percent < EMPTY_PERCENT || b->mv <= 0 || b->mv > EMPTY_MV)
+        low_from = 0;
+    else if (!low_from)
+        low_from = t ? t : 1;
+    else if (t - low_from >= LOW_MS)
+        late_found(b);
+}
+
+/* A gauge that corrects itself in jumps: it does not know the charge. A PSP-3000 lost at most 2 points in a minute, in games too, with a
+ * right gauge, and 7 to 10 with a wrong one (10 % to 0 % in 11 seconds). */
+#ifdef FAKE_BATTERY
+enum { JUMP_POINTS = 5, JUMP_SAMPLES = 13, JUMP_MS = 500 };
+#else
+enum { JUMP_POINTS = 5, JUMP_SAMPLES = 13, JUMP_MS = 5000 }; /* the first and the last of them are a minute apart */
+#endif
+static int jumpy;
+
+static void jump_sample(const Battery *b, unsigned t)
+{
+    static signed char seen[JUMP_SAMPLES];
+    static int count, twice;
+    static unsigned last;
+    static time_t clock;
+    time_t c = sceKernelLibcTime(NULL);
+    if (!b->present || b->plugged || b->charging || b->percent < 0 || t - last > 15000 || c - clock > 15) /* or a pause: the PSP slept */
+        count = twice = 0;
+    clock = c;
+    if (jumpy || !b->present || b->plugged || b->charging || b->percent < 0 || (count && t - last < JUMP_MS))
+        return;
+    last = t;
+    if (count == JUMP_SAMPLES)
+        memmove(seen, seen + 1, --count);
+    seen[count++] = b->percent > 100 ? 100 : b->percent;
+    int top = 0;
+    for (int i = 0; i < count; i++)
+        if (seen[i] > top)
+            top = seen[i];
+    twice = top - b->percent >= JUMP_POINTS ? twice + 1 : 0; /* one odd reading does not count */
+    if (twice == 2) {
+        jumpy = 1;
+        note("battery: the gauge fell from %d %% to %d %% within a minute, %d mV", top, b->percent, b->mv);
+    }
+}
+
 enum { POINTS = 360 };
 static struct { unsigned short mv, percent; } history[POINTS];
 static int points;
@@ -119,6 +180,10 @@ Battery battery_read(void)
     unsigned t = now_ms() / 100;
 #ifdef FAKE_EMPTY /* nearly empty, but the gauge says 40 % */
     b = (Battery){1, 0, 0, 40, 100, 3560 - (int)t / 2, 28, 420, 1018};
+    return b;
+#endif
+#ifdef FAKE_JUMP /* 28 %, then 20 % at once */
+    b = (Battery){1, 0, 0, t < 40 ? 28 : 20, 53, 3560 - (int)t / 6, 30, 267 - (int)t / 4, 1018};
     return b;
 #endif
 #ifdef FAKE_EARLY /* full according to the gauge only */
@@ -185,6 +250,16 @@ static float even_mv;
 
 int battery_empty(int limit_mv) { return even_mv > 0 && even_mv <= limit_mv; }
 
+/* the game load stops at this voltage, before late_sample has seen it for a minute */
+int battery_empty_in_game(void)
+{
+    if (!battery_empty(EMPTY_MV))
+        return 0;
+    Battery b = battery_read();
+    late_found(&b);
+    return 1;
+}
+
 void battery_sample(void)
 {
     unsigned t = now_ms();
@@ -193,6 +268,7 @@ void battery_sample(void)
         even_mv = 0;
     else
         even_mv = even_mv > 0 ? even_mv + (now.mv - even_mv) * 0.05f : now.mv;
+    jump_sample(&now, t);
     if (points && t - last_point < step_ms)
         return;
     Battery b = battery_read();
@@ -202,6 +278,7 @@ void battery_sample(void)
     else if (!drain_from)
         drain_from = t, drain_percent = b.percent, drain_mah = b.remain;
     early_sample(&b, t);
+    late_sample(&b, t);
     if (!b.present || b.mv <= 0 || b.percent < 0)
         return;
     if (points == POINTS) { /* full: every second point stays, half as often from here on */
@@ -325,7 +402,11 @@ void page_battery(void)
             gfx_text(F_SMALL, 240, 192, C_DIM, "%s", T("Leave this page open for an hour without the", "Bu sayfayı şarj aleti takılı değilken 1 saat"));
             gfx_text(F_SMALL, 240, 206, C_DIM, "%s", T("charger to time it. Plug it in to test charging.", "açık bırak. Şarj testi için şarj aletini tak."));
         }
-        if (early)
+        if (late)
+            gfx_text(F_SMALL, 240, 220, C_RED, "%s", T("Gauge too high: nearly empty. Charge now.", "Gösterge yanlış: pil bitmek üzere, şarj et."));
+        else if (jumpy)
+            gfx_text(F_SMALL, 240, 220, C_AMBER, "%s", T("The percentage jumps: do not rely on it.", "Yüzde atlıyor: göstergeye güvenme."));
+        else if (early)
             gfx_text(F_SMALL, 240, 220, C_AMBER, T("Low voltage for %d%%: charge incomplete?", "%%%d için voltaj düşük: şarj eksik mi?"), b.percent);
         else if (load_minutes)
             gfx_text(F_SMALL, 240, 220, C_GREEN, T("In games: about %d h %02d min", "Oyunda: yaklaşık %d sa %02d dk"), load_minutes / 60, load_minutes % 60);
@@ -342,8 +423,8 @@ void page_battery(void)
     if (!b.present || b.full <= 0)
         finish(TEST_BATTERY, UNFINISHED, "%s", T("capacity not reported", "kapasite okunamadı"));
     else
-        finish(TEST_BATTERY, charge_bad ? FAULTY : h >= 80 ? GOOD : h >= 60 ? WORN : FAULTY, T("%d mAh, %d%% of new%s", "%d mAh (yeniye göre %%%d)%s"), b.full, h,
-               charge_bad ? T(", does not charge", ", şarj olmuyor") : early ? T(", charge incomplete?", ", şarj eksik mi?") : charge_seen ? T(", charging works", ", şarj çalışıyor") : "");
+        finish(TEST_BATTERY, charge_bad || h < 60 ? FAULTY : h < 80 ? WORN : late || jumpy ? CHECK : GOOD, T("%d mAh, %d%% of new%s", "%d mAh (yeniye göre %%%d)%s"), b.full, h,
+               charge_bad ? T(", does not charge", ", şarj olmuyor") : late ? T(", gauge too high", ", gösterge yanlış") : jumpy ? T(", percentage jumps", ", yüzde atlıyor") : early ? T(", charge incomplete?", ", şarj eksik mi?") : charge_seen ? T(", charging works", ", şarj çalışıyor") : "");
     note("charging: seen %d, refused %d", charge_seen, charge_bad);
     if (charge_bad)
         advise(TEST_BATTERY, T("The charger is found, but the battery takes no charge.", "Şarj aleti algılanıyor ama pil şarj olmuyor."), T("Clean the battery contacts, then try another charger or battery.", "Pil temaslarını temizle; sonra başka şarj aleti ya da pil dene."));
@@ -351,6 +432,10 @@ void page_battery(void)
         advise(TEST_BATTERY, T("Much of the capacity is gone. A new battery is worth it.", "Kapasitenin çoğu gitmiş. Yeni bir pil almaya değer."), T("Take it out at once if it is swollen.", "Pil şişmişse hemen çıkar."));
     else if (b.present && b.full > 0 && h < 80)
         advise(TEST_BATTERY, T("Worn, but usable. Replace it when it runs out too soon.", "Yıpranmış ama kullanılır. Çabuk bitmeye başlarsa değiştir."), T("Take it out at once if it is swollen.", "Pil şişmişse hemen çıkar."));
+    else if (late)
+        advise(TEST_BATTERY, T("Nearly empty while the gauge still showed 20% or more.", "Gösterge %20 veya üstündeyken pil bitmek üzereydi."), T("Save early. \"Good to know\" tells how to set the gauge right.", "Erken kaydet. Göstergeyi düzeltmek için \"Bilgi\" sayfasına bak."));
+    else if (jumpy)
+        advise(TEST_BATTERY, T("The percentage fell in jumps: the gauge is wrong.", "Yüzde birden düştü: gösterge pili doğru okumuyor."), T("Save early. \"Good to know\" tells how to set the gauge right.", "Erken kaydet. Göstergeyi düzeltmek için \"Bilgi\" sayfasına bak."));
     else if (early)
         advise(TEST_BATTERY, T("Gauge too high: the PSP may go off without warning. Save often.", "Gösterge fazla sayıyor: PSP uyarmadan kapanabilir, sık kaydet."), T("Charge it with the PSP off. No better? The battery is worn.", "PSP kapalıyken şarj et. Yine böyleyse pil yıpranmıştır."));
 }

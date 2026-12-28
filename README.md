@@ -28,7 +28,7 @@ English and Turkish, chosen on the first screen. [Türkçe açıklama](README.tr
 
 | Test | What it does |
 |---|---|
-| **Battery** | Charge, voltage, temperature, reported full capacity against a new battery, voltage graph over time; whether it charges when the charger is plugged in, and whether the voltage fits the percentage (a charge can end early while the gauge says 100 %). Optional **game load** (△): a 3D scene, a busy CPU at 333 MHz and quiet sound show how long the battery lasts in games, and the graphics chip is checked with a picture that must always come out the same |
+| **Battery** | Charge, voltage, temperature, reported full capacity against a new battery, voltage graph over time; whether it charges when the charger is plugged in, and whether the voltage fits the percentage (a charge can end early while the gauge says 100 %, and a battery can be nearly empty while it still says 28 %) and does not fall in jumps. Optional **game load** (△): a 3D scene, a busy CPU at 333 MHz and quiet sound show how long the battery lasts in games, and the graphics chip is checked with a picture that must always come out the same |
 | **CPU and memory** | One minute of integer, FPU and VFPU work at 333 MHz, checked every round, then four patterns through the free main memory and the unused part of the video memory |
 | **Memory card** | Writes a 32 MB file of its own, reads it back twice, compares every word, deletes it; shows the speeds. Then 4 KB and 64 KB pieces in a random order: how long a small read takes, as in games. There is no reference for these yet, so they are shown without a verdict |
 | **Full card capacity** | Optional, on the memory card page: fills the free space, reads it back and deletes it. Finds counterfeit cards that are smaller than they claim |
@@ -73,6 +73,7 @@ The PNG files appear next to the CSV file; `--show` after the file name opens wi
 
 - **Copy your card to a PC before the full capacity test.** A counterfeit card loses data when it is written past its real size, and that can hit your games and saves. The test stops at the first loss it notices, but that may be too late. It can take hours; plug in the charger (on the battery it needs at least 20 % and 3.55 V). If the PSP goes off in the middle, start the program again: it removes the leftover files.
 - **Capacity is what the battery itself reports**, not a measurement, and some batteries may report wrong values. For a real picture leave the battery page open for an hour without the charger, or run the game load for at least 30 minutes. Games differ: the result is an estimate. The game load stops by itself at 3.50 V, when the battery is nearly empty whatever the gauge says.
+- **A wrong gauge can be set right.** One PSP-3000 fell from 10 % to 0 % in 11 seconds. After running empty once and a full charge with the PSP off it went down evenly, 20 % to 0 % in 31 minutes on the battery page. This does not bring back lost capacity, and an empty battery wears faster: do it only when the percentage is wrong.
 - The memory test covers the memory that is free for programs, not the part the system uses. The normal card test is a sample, not a scan of the whole card.
 - Only the PSP-3000 and the PSP Go have a built-in microphone. The PSP Go has no UMD drive, the PSP Street no Wi-Fi: the report leaves out what a model does not have.
 - The VFPU has no reference value from a PC: every round is compared with the first one, so it finds unstable hardware but not a fault that is always the same.
@@ -91,7 +92,7 @@ With the [PSPDEV](https://pspdev.github.io/) toolchain in the path:
 
     make
 
-`tools/emulator_test.sh` runs a scripted session in PPSSPPHeadless and takes screenshots. With `-DFAULT` it plants errors to prove that the checks find them; `-DFAKE_BATTERY` fills the battery page and `-DFAKE_MODEL=n` pretends to be another model (`-DFAKE_WIFI`, `-DFAKE_MIC=2`, `-DFAKE_JACK`, `-DFAKE_CHARGER=1` or `2` and `-DFAKE_FILL` do the same for the other pages; `DISC=file.iso` puts a disc into the drive) (0: PSP-1000, 1: 2000, 2: 3000, 4: Go, 10: Street, -1: unknown). `tools/mkart.py` draws the icon and the background of the menu; `tools/mkfont.py` and `tools/expect.c` make `src/font.h` and the values in `src/expect.h`.
+`tools/emulator_test.sh` runs a scripted session in PPSSPPHeadless and takes screenshots. With `-DFAULT` it plants errors to prove that the checks find them; `-DFAKE_BATTERY` fills the battery page and `-DFAKE_MODEL=n` pretends to be another model (`-DFAKE_EMPTY` and `-DFAKE_JUMP` next to it give a wrong gauge, `-DFAKE_WIFI`, `-DFAKE_MIC=2`, `-DFAKE_JACK`, `-DFAKE_CHARGER=1` or `2` and `-DFAKE_FILL` do the same for the other pages; `DISC=file.iso` puts a disc into the drive) (0: PSP-1000, 1: 2000, 2: 3000, 4: Go, 10: Street, -1: unknown). `tools/mkart.py` draws the icon and the background of the menu; `tools/mkfont.py` and `tools/expect.c` make `src/font.h` and the values in `src/expect.h`.
 
 ## Contributors
 

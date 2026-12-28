@@ -13,10 +13,10 @@ static const Topic info[TESTS][SCREENS][TOPICS] = {
            "Pil, doluluğunu giren ve çıkan akımı sayarak tahmin eder. Küçük hatalar, özellikle çok sayıda yarım şarjdan sonra birikir. "
            "Yüzde ile voltaj uyuşmuyorsa voltaja güven. Gösterge fazla sayıyorsa PSP uyarmadan kapanabilir: sık kaydet."}},
          {{"Setting the gauge right", "Göstergeyi düzeltmek"},
-          {"Play until the power light flashes green, then charge with the PSP off until the orange light goes out. "
-           "Once every few months is enough. Playing while it charges is allowed, but it can disturb the end of the charge.",
-           "Güç ışığı yeşil yanıp sönene kadar oyna, sonra PSP kapalıyken turuncu ışık sönene kadar şarj et. "
-           "Birkaç ayda bir yapmak yeter. Şarjda oynanabilir, ama bu şarjın doğru yerde bitmesini bozabilir."}}},
+          {"Save, let the PSP run until it goes to sleep by itself, then switch it off completely and charge until the orange light goes out. "
+           "Do this only when the percentage is wrong: an empty battery wears faster. Still wrong afterwards? The battery is probably worn.",
+           "Oyunu kaydet, PSP kendiliğinden uykuya geçene kadar kullan. Sonra tamamen kapat ve turuncu ışık sönene kadar şarj et. "
+           "Bunu yalnızca yüzde yanlışsa yap: sıfıra inmek pili yıpratır. Sonra da yanlışsa pil büyük olasılıkla yıpranmıştır."}}},
         {{{"Making it last", "Pilin ömrünü uzatmak"},
           {"Heat and a long time at 100% wear a battery most. A few hours too long on the charger do little harm, weeks do. "
            "Charge at 10 to 30 °C. Not in use for long? Leave it about half full, cool and dry, and take it out of the PSP if your model allows that.",

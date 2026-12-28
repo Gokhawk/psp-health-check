@@ -16,7 +16,7 @@ PSP-3000'den gerçek ekranlar (L + R + SELECT ile alındı), aynı denemenin met
 
 | Test | Ne yapar |
 |---|---|
-| **Pil** | Doluluk, voltaj, sıcaklık, yeni pile göre bildirilen kapasite, zamana göre voltaj grafiği; şarj aleti takılınca şarj olup olmadığı ve voltajın yüzdeye uyup uymadığı (gösterge %100 derken şarj erken bitmiş olabilir). İsteğe bağlı **oyun yükü** (△): 3D sahne, 333 MHz'de meşgul işlemci ve hafif sesle pilin oyunda ne kadar dayanacağını gösterir; grafik işlemcisini de hep aynı çıkması gereken bir kareyle denetler |
+| **Pil** | Doluluk, voltaj, sıcaklık, yeni pile göre bildirilen kapasite, zamana göre voltaj grafiği; şarj aleti takılınca şarj olup olmadığı ve voltajın yüzdeye uyup uymadığı (gösterge %100 derken şarj erken bitmiş, %28 derken de pil bitmek üzere olabilir) ve yüzdenin birden düşüp düşmediği. İsteğe bağlı **oyun yükü** (△): 3D sahne, 333 MHz'de meşgul işlemci ve hafif sesle pilin oyunda ne kadar dayanacağını gösterir; grafik işlemcisini de hep aynı çıkması gereken bir kareyle denetler |
 | **İşlemci ve bellek** | 333 MHz'de 1 dakika tam sayı, FPU ve VFPU hesabı; ardından boş ana bellekte ve görüntü belleğinin kullanılmayan kısmında 4 desen |
 | **Hafıza kartı** | 32 MB'lık kendi dosyasını yazar, iki kez okuyup karşılaştırır, siler; hızları gösterir. Ardından 4 KB ve 64 KB'lık parçaları rastgele sırayla okur: oyunlardaki gibi küçük bir okumanın kaç ms sürdüğü. Bunlar için henüz referans yok, bu yüzden yorumsuz gösterilir |
 | **Kartın tam kapasitesi** | İsteğe bağlı, hafıza kartı sayfasında: boş alanı doldurur, geri okur, siler. Söylediğinden küçük olan sahte kartları bulur |
@@ -51,6 +51,7 @@ PNG dosyaları CSV'nin yanına kaydedilir. Dosya adından sonra `--show` yazarsa
 
 - **Tam kapasite testinden önce kartını PC'ye yedekle.** Sahte bir kart gerçek boyutundan fazlası yazılınca veri kaybeder; bu, oyunlarını ve kayıtlarını da bozabilir. Test saatler sürebilir, şarj aletini tak (pille çalışırken en az %20 ve 3,55 V gerekir). PSP ortada kapanırsa programı yeniden aç, kalan dosyaları siler.
 - **Kapasite, pilin kendi bildirdiği değerdir**, ölçüm değildir. Gerçek durum için pil sayfasını şarj aleti takılı değilken 1 saat açık bırak ya da oyun yükünü en az 30 dakika çalıştır. Her oyun farklıdır, sonuç bir tahmindir. Oyun yükü 3,50 V'ta kendiliğinden durur: gösterge ne derse desin pil o noktada bitmek üzeredir.
+- **Yanlış gösterge düzeltilebilir.** Bir PSP-3000'de yüzde 11 saniyede 10'dan 0'a düşüyordu. Pil bir kez sonuna kadar bitirilip PSP kapalıyken tam doldurulunca düzgün indi: pil sayfası açıkken %20'den 0'a 31 dakikada. Bu, kaybolan kapasiteyi geri getirmez ve sıfıra inmek pili yıpratır; yalnızca yüzde yanlışsa yap.
 - Bellek testi programlara ayrılan boş belleği, normal kart testi ise yalnızca bir örneği kapsar.
 - "Hata yok" bu denemede hata bulunmadığı anlamına gelir, garanti değildir.
 - Hafıza kartı testi sürerken kartı çıkarma.
