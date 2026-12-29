@@ -103,6 +103,6 @@ This is an **AI-assisted** project: the PSP program was written with Claude Code
 
 ## Licence
 
-Copyright (C) 2026 Gokhawk. Licensed under the [GNU GPL, version 3 or later](LICENSE). Versions up to V1.2.1 were released under the MIT licence. The built program also contains parts of PSPSDK (BSD), newlib and pthread-embedded (LGPL); their licences are in the release package. The letters come from the DejaVu fonts, see [docs/FONT-LICENSE.txt](docs/FONT-LICENSE.txt).
+Copyright (C) 2026 Gokhawk. Licensed under the [GNU GPL, version 3 or later](LICENSE). Versions up to V1.2.1 were released under the MIT licence. The built program also contains parts of PSPSDK (BSD), newlib and pthread-embedded (LGPL); their licences are in the release package, their sources in [docs/LIBRARIES.txt](docs/LIBRARIES.txt). The letters come from the DejaVu fonts, see [docs/FONT-LICENSE.txt](docs/FONT-LICENSE.txt).
 
 Not affiliated with or endorsed by Sony. "PSP" and "PlayStation" are trademarks of Sony Interactive Entertainment.

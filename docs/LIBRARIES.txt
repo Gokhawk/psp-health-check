@@ -1,0 +1,11 @@
+Libraries inside the built program (EBOOT.PBP) of PSP Health Check, and where their source code is
+
+newlib             https://github.com/pspdev/newlib/tree/2a0f1a4496dca7369475764b7955b30ada3df773
+pthread-embedded   https://github.com/pspdev/pthread-embedded/tree/47a5f4d2504810f5f61750e06abcc0e5c28b7962
+                   GNU LGPL 2 or later; changes for PS Vita: MIT, Copyright (c) 2016 Davee
+PSPSDK             https://github.com/pspdev/pspsdk/tree/6958d673dc3f52e90c52e8f45ab079ec2941a04a
+libgcc             https://github.com/pspdev/gcc/tree/1a33997924916ff5a6f61b64179ff9c8921f46c6
+                   GNU GPL 3 with the GCC Runtime Library Exception
+
+The licence texts are in the folder "licenses" of the release package. The source code of the program itself is at
+https://github.com/Gokhawk/psp-health-check: with it and the PSPDEV toolchain the program can be built again, also with changed libraries.
