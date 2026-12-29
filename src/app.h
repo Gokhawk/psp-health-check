@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "gfx.h"
 
-#define VERSION "1.2.1"
+#define VERSION "1.2.2"
 
 extern int turkish;
 #define T(en, tr) (turkish ? (tr) : (en))
