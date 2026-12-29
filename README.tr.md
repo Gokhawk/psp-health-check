@@ -57,7 +57,7 @@ PNG dosyaları CSV'nin yanına kaydedilir. Dosya adından sonra `--show` yazarsa
 - Hafıza kartı testi sürerken kartı çıkarma.
 - PSP-3000 (6.61) üzerinde UMD dışındaki bütün testler denendi; UMD testi şimdiye kadar yalnızca PPSSPP'de çalıştırıldı. Tam kapasite testi gerçekten bozulmakta olan bir kartı buldu.
 
-Lisans: [MIT](LICENSE). Sony ile bir bağlantısı yoktur.
+Copyright (C) 2026 Gokhawk. Lisans: [GNU GPL, sürüm 3 veya sonrası](LICENSE). V1.2.1 ve önceki sürümler MIT lisansıyla yayınlandı. Sony ile bir bağlantısı yoktur.
 
 ## Katkıda bulunanlar
 
